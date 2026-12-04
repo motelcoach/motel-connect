@@ -1,9 +1,9 @@
-export function Hero() {
+export function Hero({ notice }: { notice?: string | null }) {
   return (
     <section id="top" className="make-canvas relative h-svh overflow-hidden">
-      <div className="absolute inset-0 flex flex-col items-center justify-center px-6">
+      <div className="absolute inset-0 flex flex-col items-center justify-center px-6 pb-20 sm:pb-0">
         <div className="flex w-full max-w-3xl flex-col items-center text-center">
-          <p className="text-[11px] font-medium tracking-[0.32em] text-[#d4b483]/80 uppercase">
+          <p className="max-w-full text-[10px] leading-relaxed font-medium tracking-[0.14em] text-[#d4b483]/80 uppercase sm:text-[11px] sm:tracking-[0.32em]">
             Private Australian motel network
           </p>
 
@@ -16,8 +16,11 @@ export function Hero() {
           <p className="mt-6 text-base text-white/75 sm:text-lg">
             Recruit Relief, Permanent, Couple and Individual Motel Managers.
           </p>
+          {notice ? (
+            <p className="mt-4 max-w-md text-sm text-[#d4b483]">{notice}</p>
+          ) : null}
 
-          <div className="mt-10 flex w-full max-w-md flex-col gap-3 sm:max-w-none sm:flex-row sm:justify-center">
+          <div className="mt-10 hidden w-full max-w-md flex-col gap-3 sm:flex sm:max-w-none sm:flex-row sm:justify-center">
             <a
               href="/motel-owner"
               className="inline-flex items-center justify-center rounded-lg border border-white/20 bg-transparent px-7 py-3.5 text-base font-semibold text-white transition-colors hover:border-white/40 hover:bg-white/5"
@@ -32,6 +35,21 @@ export function Hero() {
             </a>
           </div>
         </div>
+      </div>
+
+      <div className="absolute inset-x-0 bottom-0 z-20 grid grid-cols-2 pb-[env(safe-area-inset-bottom)] sm:hidden">
+        <a
+          href="/motel-manager"
+          className="flex min-h-14 items-center justify-center bg-[#10b981] px-3 text-center text-sm font-semibold text-white"
+        >
+          Motel Manager
+        </a>
+        <a
+          href="/motel-owner"
+          className="flex min-h-14 items-center justify-center border-l border-white/15 bg-[#0c3b30] px-3 text-center text-sm font-semibold text-[#d4b483]"
+        >
+          Motel Owner
+        </a>
       </div>
     </section>
   );

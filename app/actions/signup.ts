@@ -10,6 +10,7 @@ import {
   rememberRole,
   sendMagicLink,
 } from "@/lib/auth/magic-link";
+import { readOwnRoles } from "@/lib/auth/routing";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { CreateSignupInput, SignupResult, SignupRole } from "@/lib/types";
 
@@ -64,12 +65,16 @@ export async function createSignup(
   }
 
   try {
-    const saved = await persistSignup(email, role);
-    if (!saved) {
-      return {
-        ok: false,
-        error: "Something went wrong. Please try again in a moment.",
-      };
+    const access = await readOwnRoles(email);
+    const alreadyRegistered = access.known && access.roles.includes(role);
+    if (!alreadyRegistered) {
+      const saved = await persistSignup(email, role);
+      if (!saved) {
+        return {
+          ok: false,
+          error: "Something went wrong. Please try again in a moment.",
+        };
+      }
     }
 
     await rememberRole(role);

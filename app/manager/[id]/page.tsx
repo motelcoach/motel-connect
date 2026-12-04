@@ -123,10 +123,7 @@ export default async function PublicManagerPage({ params }: SharePageProps) {
               <div className="border-t border-emerald-950/10 bg-emerald-950/[0.03] px-6 py-5 sm:px-8">
                 <p className="text-base text-slate-700">
                   <Link href="/motel-owner" className="font-semibold text-emerald-800">
-                    Motel Owner?
-                  </Link>{" "}
-                  <Link href="/login" className="font-semibold text-emerald-800">
-                    Sign in free
+                    Motel Owner? Sign in free
                   </Link>{" "}
                   to watch their intro video and request contact details.
                 </p>
@@ -149,10 +146,10 @@ export default async function PublicManagerPage({ params }: SharePageProps) {
                   I&apos;m a Motel Owner
                 </Link>
                 <Link
-                  href="/login"
+                  href="/motel-manager"
                   className="inline-flex min-h-12 items-center justify-center rounded-xl border border-emerald-200 px-5 text-lg font-semibold text-emerald-900 hover:bg-emerald-50"
                 >
-                  Log in
+                  I&apos;m a Motel Manager
                 </Link>
               </div>
           </div>

@@ -122,12 +122,12 @@ export function SignupHero({
                   >
                     {isPending ? (
                       <>
-                        Saving
+                        Sending
                         <LoaderCircle className="h-5 w-5 animate-spin" />
                       </>
                     ) : (
                       <>
-                        Get started
+                        Email me a link
                         <ArrowRight className="h-5 w-5" />
                       </>
                     )}

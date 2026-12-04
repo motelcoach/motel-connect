@@ -8,12 +8,6 @@ export function Navbar() {
         >
           Motel Connect
         </a>
-        <a
-          href="/login"
-          className="text-sm font-medium text-white/75 transition-colors hover:text-white"
-        >
-          Login
-        </a>
       </nav>
     </header>
   );

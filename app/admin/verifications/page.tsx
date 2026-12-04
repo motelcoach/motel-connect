@@ -36,7 +36,7 @@ export default async function AdminVerificationsPage() {
       <Gate
         title="Founder review"
         body="Sign in with an admin email to open the verification desk."
-        href="/login"
+        href="/motel-owner"
         label="Sign in"
       />
     );
