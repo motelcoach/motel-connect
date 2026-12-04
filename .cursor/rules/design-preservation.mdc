@@ -1,0 +1,23 @@
+---
+description: Preserve Motel Connect visual design, canvases, type, and homepage layout
+alwaysApply: true
+---
+
+# Design preservation
+
+Do not restyle existing UI. Match what is already on the page.
+
+- Keep CSS variables, Tailwind v4 tokens, and both canvas classes in `app/globals.css`.
+- `make-canvas`: dark forest-green homepage, locked to `h-svh` with `overflow-hidden`.
+- `sky-canvas`: light pale-green-to-white shell for signup and interior pages.
+- Keep Fraunces for display type, Plus Jakarta Sans for body, and existing Framer Motion transitions.
+- New inputs, cards, drawers, and pages (including `/vouch/[token]` and `/motel-owner/claim`) must reuse button, card border, badge, spacing, and `sky-canvas` shells already used in `components/` and `app/motel-manager/*`.
+- Do not change the single-screen `/` layout except to wire `/login` or auth state when that is explicitly requested.
+
+```tsx
+// ❌ New page with its own palette
+<section className="bg-slate-950 text-amber-200">
+
+// ✅ Same shell as manager and owner interiors
+<section className="sky-canvas min-h-[100svh] px-6 py-10 md:px-8">
+```

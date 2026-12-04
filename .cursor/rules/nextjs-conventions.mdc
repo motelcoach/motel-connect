@@ -1,0 +1,20 @@
+---
+description: Next.js 16 App Router, server actions, and Supabase session layout
+alwaysApply: true
+---
+
+# Next.js 16 conventions
+
+- Next.js 16.3 App Router. Code lives in root `app/`, `components/`, and `lib/`. There is no `src/` prefix.
+- React 19 and TypeScript.
+- `params`, `searchParams`, `cookies()`, and `headers()` are async. Always await them.
+
+```tsx
+const { email } = await searchParams;
+const cookieStore = await cookies();
+```
+
+- Mutations go in Server Actions under `app/actions/`.
+- Add a Route Handler in `app/api/` only when an outside service must POST in (Stripe, Zapier lead intake).
+- Supabase sessions use `@supabase/ssr` with cookies: `lib/supabase/server.ts`, `lib/supabase/client.ts`, and `proxy.ts` (Next.js 16 session refresh; `middleware.ts` is deprecated).
+- `lib/supabase/admin.ts` is server-only, uses `SUPABASE_SECRET_KEY` (not a `NEXT_PUBLIC_` variable), and is limited to zero-auth `/vouch/[token]` checks and admin actions. Browser clients use `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.

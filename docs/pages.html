@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Motel Connect pages</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #0f172a;
+        --muted: #475569;
+        --line: #d1fae5;
+        --green: #065f46;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 280px);
+        color: var(--ink);
+        font-family: "Plus Jakarta Sans", sans-serif;
+      }
+      header, main { width: min(1100px, calc(100% - 32px)); margin: 0 auto; }
+      header { padding: 40px 0 8px; }
+      h1, h2 { font-family: Fraunces, serif; font-weight: 500; letter-spacing: -0.02em; }
+      h1 { font-size: 44px; margin: 0 0 12px; }
+      p { color: var(--muted); font-size: 18px; line-height: 1.5; }
+      nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 8px; }
+      nav a {
+        color: var(--green);
+        background: #ecfdf5;
+        text-decoration: none;
+        border-radius: 999px;
+        padding: 8px 12px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      article {
+        margin: 28px 0 40px;
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        padding: 20px;
+      }
+      h2 { font-size: 28px; margin: 0; }
+      code {
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 14px;
+        color: var(--green);
+      }
+      .meta { display: flex; flex-wrap: wrap; gap: 12px; align-items: baseline; margin-top: 8px; }
+      iframe {
+        width: 100%;
+        height: 920px;
+        margin-top: 16px;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: white;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Motel Connect pages</h1>
+      <p>
+        Open this file while <code>npm run dev</code> is running. Each frame
+        loads the live page at <code>http://localhost:3000</code>. Interior
+        pages follow whatever session this browser already has. A signed-out
+        window shows the signup or sign-in gate.
+      </p>
+      <nav>
+        <a href="#home">Home</a>
+        <a href="#login">Login</a>
+        <a href="#manager">Manager signup</a>
+        <a href="#owner">Owner signup</a>
+        <a href="#apply">Apply code</a>
+        <a href="#onboarding">Onboarding</a>
+        <a href="#hub">Hub</a>
+        <a href="#profile">Profile</a>
+        <a href="#references">References</a>
+        <a href="#pms">PMS</a>
+        <a href="#interview">Interview</a>
+        <a href="#matching">Matching</a>
+        <a href="#browse">Browse</a>
+        <a href="#kyb">KYB</a>
+        <a href="#placements">Placements</a>
+        <a href="#claim">Claim</a>
+        <a href="#admin">Admin</a>
+        <a href="#queensland">Queensland</a>
+        <a href="#pacific-highway">Pacific Highway</a>
+        <a href="#bruce-highway">Bruce Highway</a>
+        <a href="#regional-nsw">Regional NSW</a>
+        <a href="#victoria">Victoria</a>
+        <a href="#vouch">Vouch</a>
+      </nav>
+    </header>
+    <main>
+      <article id="home">
+        <h2>Homepage</h2>
+        <div class="meta"><code>/</code><span>Single-screen make-canvas. Not part of the sky-canvas interiors.</span></div>
+        <iframe title="Homepage" src="http://localhost:3000/"></iframe>
+      </article>
+      <article id="login">
+        <h2>Login</h2>
+        <div class="meta"><code>/login</code><span>Magic-link sign-in. Redirects if this browser is already signed in.</span></div>
+        <iframe title="Login" src="http://localhost:3000/login"></iframe>
+      </article>
+      <article id="manager">
+        <h2>Manager signup</h2>
+        <div class="meta"><code>/motel-manager</code><span>Email signup for managers.</span></div>
+        <iframe title="Manager signup" src="http://localhost:3000/motel-manager"></iframe>
+      </article>
+      <article id="owner">
+        <h2>Owner signup</h2>
+        <div class="meta"><code>/motel-owner</code><span>Email signup for motel owners.</span></div>
+        <iframe title="Owner signup" src="http://localhost:3000/motel-owner"></iframe>
+      </article>
+      <article id="apply">
+        <h2>Apply code</h2>
+        <div class="meta"><code>/apply?code=QLD-104</code><span>Redirects to the manager signup and keeps the acquisition code.</span></div>
+        <iframe title="Apply code" src="http://localhost:3000/apply?code=QLD-104"></iframe>
+      </article>
+      <article id="onboarding">
+        <h2>Manager onboarding</h2>
+        <div class="meta"><code>/motel-manager/onboarding</code><span>Five-step profile. Requires a manager session.</span></div>
+        <iframe title="Manager onboarding" src="http://localhost:3000/motel-manager/onboarding"></iframe>
+      </article>
+      <article id="hub">
+        <h2>Manager hub</h2>
+        <div class="meta"><code>/motel-manager/hub</code><span>Next steps after the profile exists.</span></div>
+        <iframe title="Manager hub" src="http://localhost:3000/motel-manager/hub"></iframe>
+      </article>
+      <article id="profile">
+        <h2>Manager profile</h2>
+        <div class="meta"><code>/motel-manager/profile</code><span>Saved profile.</span></div>
+        <iframe title="Manager profile" src="http://localhost:3000/motel-manager/profile"></iframe>
+      </article>
+      <article id="references">
+        <h2>References</h2>
+        <div class="meta"><code>/motel-manager/references</code><span>Owner vouches.</span></div>
+        <iframe title="References" src="http://localhost:3000/motel-manager/references"></iframe>
+      </article>
+      <article id="pms">
+        <h2>PMS testing</h2>
+        <div class="meta"><code>/motel-manager/pms-testing</code><span>Four-question quiz. Pass mark is 75.</span></div>
+        <iframe title="PMS testing" src="http://localhost:3000/motel-manager/pms-testing"></iframe>
+      </article>
+      <article id="interview">
+        <h2>Interview</h2>
+        <div class="meta"><code>/motel-manager/interview</code><span>Structured video interview.</span></div>
+        <iframe title="Interview" src="http://localhost:3000/motel-manager/interview"></iframe>
+      </article>
+      <article id="matching">
+        <h2>Matching</h2>
+        <div class="meta"><code>/motel-manager/matching</code><span>Availability and preferences.</span></div>
+        <iframe title="Matching" src="http://localhost:3000/motel-manager/matching"></iframe>
+      </article>
+      <article id="browse">
+        <h2>Owner browse</h2>
+        <div class="meta"><code>/motel-owner/browse</code><span>Manager directory. Requires an owner session.</span></div>
+        <iframe title="Owner browse" src="http://localhost:3000/motel-owner/browse"></iframe>
+      </article>
+      <article id="kyb">
+        <h2>Motel KYB</h2>
+        <div class="meta"><code>/motel-owner/kyb</code><span>Council rates notice and owner details. Owners cannot verify themselves.</span></div>
+        <iframe title="Motel KYB" src="http://localhost:3000/motel-owner/kyb"></iframe>
+      </article>
+      <article id="placements">
+        <h2>Placements</h2>
+        <div class="meta"><code>/motel-owner/placements</code><span>$499 hire records and the 90-day guarantee window.</span></div>
+        <iframe title="Placements" src="http://localhost:3000/motel-owner/placements"></iframe>
+      </article>
+      <article id="claim">
+        <h2>Claim a motel</h2>
+        <div class="meta"><code>/motel-owner/claim</code><span>Empty state. A real claim link arrives after a confirmed vouch.</span></div>
+        <iframe title="Claim a motel" src="http://localhost:3000/motel-owner/claim"></iframe>
+      </article>
+      <article id="admin">
+        <h2>Verification desk</h2>
+        <div class="meta"><code>/admin/verifications</code><span>Founder review. Opens only for emails in ADMIN_EMAILS.</span></div>
+        <iframe title="Verification desk" src="http://localhost:3000/admin/verifications"></iframe>
+      </article>
+      <article id="queensland">
+        <h2>Queensland</h2>
+        <div class="meta"><code>/locations/queensland</code><span>Expression of interest. Not an offer of employment.</span></div>
+        <iframe title="Queensland" src="http://localhost:3000/locations/queensland"></iframe>
+      </article>
+      <article id="pacific-highway">
+        <h2>Pacific Highway</h2>
+        <div class="meta"><code>/locations/pacific-highway</code></div>
+        <iframe title="Pacific Highway" src="http://localhost:3000/locations/pacific-highway"></iframe>
+      </article>
+      <article id="bruce-highway">
+        <h2>Bruce Highway</h2>
+        <div class="meta"><code>/locations/bruce-highway</code></div>
+        <iframe title="Bruce Highway" src="http://localhost:3000/locations/bruce-highway"></iframe>
+      </article>
+      <article id="regional-nsw">
+        <h2>Regional NSW</h2>
+        <div class="meta"><code>/locations/regional-nsw</code></div>
+        <iframe title="Regional NSW" src="http://localhost:3000/locations/regional-nsw"></iframe>
+      </article>
+      <article id="victoria">
+        <h2>Victoria</h2>
+        <div class="meta"><code>/locations/victoria</code></div>
+        <iframe title="Victoria" src="http://localhost:3000/locations/victoria"></iframe>
+      </article>
+      <article id="vouch">
+        <h2>Vouch</h2>
+        <div class="meta"><code>/vouch/[token]</code><span>Empty state for an unknown token. A real link is emailed to the former owner.</span></div>
+        <iframe title="Vouch" src="http://localhost:3000/vouch/not-a-token"></iframe>
+      </article>
+    </main>
+  </body>
+</html>

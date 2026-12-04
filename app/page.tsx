@@ -1,9 +1,11 @@
-import { InviteHero } from "@/components/landing/InviteHero";
+import { Navbar } from "@/components/landing/Navbar";
+import { Hero } from "@/components/landing/Hero";
 
 export default function Home() {
   return (
-    <div className="h-svh overflow-hidden">
-      <InviteHero />
+    <div className="relative h-svh overflow-hidden bg-[#0c3b30]">
+      <Navbar />
+      <Hero />
     </div>
   );
 }

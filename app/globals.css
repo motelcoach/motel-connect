@@ -1,12 +1,14 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f4f7fa;
-  --foreground: #0f172a;
-  --muted: #475569;
-  --border: #dbe3ec;
-  --accent: #0f766e;
-  --ink: #0b1220;
+  --background: #07140f;
+  --foreground: #f8fafc;
+  --muted: #94a3b8;
+  --border: rgba(255, 255, 255, 0.12);
+  --accent: #10b981;
+  --accent-dark: #059669;
+  --gold: #d4a017;
+  --ink: #f8fafc;
 }
 
 @theme inline {
@@ -15,96 +17,52 @@
   --color-muted: var(--muted);
   --color-border: var(--border);
   --color-accent: var(--accent);
+  --color-gold: var(--gold);
   --color-ink: var(--ink);
-  --font-sans: var(--font-source-sans);
-  --font-serif: var(--font-newsreader);
+  --font-sans: var(--font-plus-jakarta);
+  --font-display: var(--font-fraunces);
 }
 
-html,
-body {
-  height: 100%;
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-source-sans), Georgia, sans-serif;
+  font-family: var(--font-plus-jakarta), system-ui, sans-serif;
+  font-size: 18px;
+  line-height: 1.65;
 }
 
 ::selection {
-  background: #c7e0dc;
-  color: var(--ink);
+  background: rgba(16, 185, 129, 0.35);
+  color: #fff;
 }
 
-.font-serif {
-  font-family: var(--font-newsreader), Georgia, serif;
+.font-serif,
+.font-display {
+  font-family: var(--font-fraunces), Georgia, serif;
+}
+
+.make-canvas {
+  background-color: #0c3b30;
+  background-image:
+    radial-gradient(ellipse 70% 55% at 50% 42%, rgba(72, 140, 112, 0.28), transparent 68%),
+    radial-gradient(ellipse 90% 50% at 50% 100%, rgba(8, 28, 22, 0.55), transparent 70%),
+    linear-gradient(180deg, #145445 0%, #0e4336 42%, #0c3a2e 100%);
+  color: #f8fafc;
+}
+
+.sky-canvas {
+  background:
+    radial-gradient(ellipse 70% 45% at 50% 0%, rgba(4, 120, 87, 0.08), transparent 55%),
+    radial-gradient(ellipse 40% 30% at 90% 20%, rgba(180, 83, 9, 0.06), transparent 50%),
+    linear-gradient(180deg, #f4faf7 0%, #ffffff 55%);
+  color: #0f172a;
 }
 
 .soft-panel {
-  background: rgba(255, 255, 255, 0.78);
-  border: 1px solid rgba(219, 227, 236, 0.95);
-  backdrop-filter: blur(12px);
-}
-
-.hero-lock {
-  height: 100svh;
-  overflow: hidden;
-  color: #f3eee6;
-  background-color: #163832;
-  background-image:
-    radial-gradient(ellipse 85% 62% at 50% 40%, #21564c 0%, transparent 64%),
-    radial-gradient(ellipse 70% 45% at 50% 108%, rgba(196, 138, 78, 0.22) 0%, transparent 72%);
-}
-
-.hero-copy {
-  container-type: inline-size;
-  width: 100%;
-}
-
-.hero-headline {
-  letter-spacing: 0.005em;
-  line-height: 1;
-  font-size: clamp(1.12rem, 6.4vw, 3.6rem);
-  font-size: clamp(1.12rem, 6.8cqi, 3.6rem);
-}
-
-.hero-headline-line {
-  display: block;
-  white-space: nowrap;
-}
-
-@media (max-width: 380px) {
-  .hero-headline {
-    letter-spacing: 0;
-  }
-
-  .hero-badge {
-    letter-spacing: 0.18em;
-  }
-}
-
-@media (min-width: 640px) {
-  .hero-headline {
-    letter-spacing: 0.02em;
-  }
-}
-
-.hero-gold {
-  color: #d4b56a;
-  letter-spacing: 0.04em;
-}
-
-.hero-lock::after {
-  content: "";
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  opacity: 0.09;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-.leaflet-container {
-  font-family: inherit;
-  background: #dbe7ef;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }

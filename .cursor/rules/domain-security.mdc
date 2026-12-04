@@ -1,0 +1,19 @@
+---
+description: Australian motel-recruitment domain rules and Supabase RLS
+alwaysApply: true
+---
+
+# Domain and security
+
+- Every Supabase table has Row Level Security enabled.
+- Use Australian terms and records: ABN, ASIC, ATO PAYG / STP Income Statement, ACIC National Police Check, VEVO, Council Rates Notice, AUD.
+- Never expose a Private (Stealth) manager’s personal or contact details unless an approved `unmask_requests` row exists.
+- Block an owner whose ABN is on `manager_blocklists` from that manager.
+
+```ts
+// ❌ Returning a private manager email on the owner browse card
+email: profile.visibility === "private" ? profile.email : profile.email
+
+// ✅ Contact stays hidden until an approved unmask request exists
+email: canUnmask ? profile.email : null
+```
