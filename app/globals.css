@@ -1,6 +1,16 @@
 @import "tailwindcss";
+@import "@fontsource/plus-jakarta-sans/latin-400.css";
+@import "@fontsource/plus-jakarta-sans/latin-500.css";
+@import "@fontsource/plus-jakarta-sans/latin-600.css";
+@import "@fontsource/plus-jakarta-sans/latin-700.css";
+@import "@fontsource/plus-jakarta-sans/latin-800.css";
+@import "@fontsource/fraunces/latin-500.css";
+@import "@fontsource/fraunces/latin-600.css";
+@import "@fontsource/fraunces/latin-700.css";
 
 :root {
+  --font-plus-jakarta: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-fraunces: "Fraunces", Georgia, serif;
   --background: #07140f;
   --foreground: #f8fafc;
   --muted: #94a3b8;
