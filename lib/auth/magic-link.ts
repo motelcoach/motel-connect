@@ -49,7 +49,7 @@ export function magicLinkFailureMessage(message: string) {
     return "Supabase's built-in mailer has hit its hourly cap. Try again in about an hour.";
   }
   if (/only request this after/i.test(message)) {
-    return "A login link was just sent. Wait a minute, then request another one.";
+    return "Check your inbox for the sign-in link. You can request another one in a minute.";
   }
   return "Could not send the login link. Try again in a moment.";
 }
@@ -114,22 +114,32 @@ export async function sendMagicLink(email: string): Promise<MagicLinkDelivery> {
   const redirectTo = `${await authRedirectOrigin()}/auth/callback`;
   const dev = process.env.NODE_ENV === "development";
 
-  if (serviceRoleConfigured()) {
+  // Admin link generation counts as a sent email in Supabase. Only do it when
+  // we email that link ourselves. Falling through to signInWithOtp afterwards
+  // makes the mailer refuse the message.
+  if (serviceRoleConfigured() && (resendConfigured() || dev)) {
     try {
       const generated = await loginUrlFromAdmin(email, redirectTo);
       if (!generated.ok) {
         console.error("Admin login link failed:", generated.error);
+        if (!dev) return { ok: false, error: generated.error };
       } else if (resendConfigured()) {
         const mailed = await sendLoginEmail({ to: email, url: generated.loginUrl });
         if (mailed.ok) return { ok: true, emailed: true };
         console.error("Login email failed:", mailed.error);
         if (dev) return devLoginFallback(email, generated.loginUrl);
         return { ok: false, error: mailed.error };
-      } else if (dev) {
+      } else {
         return devLoginFallback(email, generated.loginUrl);
       }
     } catch (error) {
       console.error("Admin login link failed:", error);
+      if (!dev) {
+        return {
+          ok: false,
+          error: "Could not send the login link. Try again in a moment.",
+        };
+      }
     }
   }
 
@@ -145,15 +155,6 @@ export async function sendMagicLink(email: string): Promise<MagicLinkDelivery> {
   if (!error) return { ok: true, emailed: true };
 
   console.error("Magic link failed:", error.message, "redirect:", redirectTo);
-  if (dev && serviceRoleConfigured()) {
-    try {
-      const generated = await loginUrlFromAdmin(email, redirectTo);
-      if (generated.ok) return devLoginFallback(email, generated.loginUrl);
-    } catch (generateError) {
-      console.error("Dev login link failed:", generateError);
-    }
-  }
-
   return { ok: false, error: error.message };
 }
 
