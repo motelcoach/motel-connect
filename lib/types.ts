@@ -1,4 +1,4 @@
-export type SignupRole = "manager" | "owner";
+export type SignupRole = "manager" | "owner" | "specialist";
 
 export type Signup = {
   id: string;
@@ -320,6 +320,9 @@ export type OwnerManagerCard = {
   seeking_relief: boolean;
   experience_entries: ManagerExperienceEntry[];
   pms_systems: string[];
+  channelManagers: string[];
+  preferredStates: string[];
+  openAustraliaWide: boolean;
   confirmedReferences: number;
   pmsTestsPassed: number;
   bestPmsScore: number | null;

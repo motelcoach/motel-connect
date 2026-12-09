@@ -28,6 +28,15 @@ import type {
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+function stringList(value: unknown) {
+  return Array.isArray(value)
+    ? value.filter(
+        (item): item is string =>
+          typeof item === "string" && item.trim().length > 0,
+      )
+    : [];
+}
+
 const PMS_ANSWER_KEY: Record<string, string> = {
   walk_in: "create_reservation",
   folio_split: "split_charges",
@@ -670,16 +679,24 @@ export async function listManagersForOwners(): Promise<
     const photoById = new Map<string, string | null>();
     const badgeById = new Map<string, boolean>();
     const benchmarksById = new Map<string, CapabilityBenchmark[]>();
+    const reachById = new Map<
+      string,
+      { channels: string[]; states: string[]; wide: boolean }
+    >();
     try {
       const admin = createSupabaseAdminClient();
       const ids = (profiles.data ?? []).map((row) => row.id);
       if (ids.length > 0) {
-        const [identity, referenceRows, extras] = await Promise.all([
+        const [identity, referenceRows, extras, reach] = await Promise.all([
           admin.from("manager_profiles").select("id, email, phone").in("id", ids),
           admin.from("manager_references").select("manager_email, status"),
           admin
             .from("manager_profiles")
             .select("id, avatar_path, guestpoint_badge")
+            .in("id", ids),
+          admin
+            .from("manager_profiles")
+            .select("id, channel_managers_known, open_australia_wide, preferred_states")
             .in("id", ids),
         ]);
         for (const row of identity.data ?? []) {
@@ -687,6 +704,15 @@ export async function listManagersForOwners(): Promise<
           if (row.phone) phoneById.set(row.id, row.phone);
         }
         if (referenceRows.data) refs = referenceRows.data;
+        if (!reach.error) {
+          for (const row of reach.data ?? []) {
+            reachById.set(row.id, {
+              channels: stringList(row.channel_managers_known),
+              states: stringList(row.preferred_states),
+              wide: Boolean(row.open_australia_wide),
+            });
+          }
+        }
         const benchmarks = await loadCapabilityBenchmarks(admin, ids);
         for (const [id, rows] of benchmarks) benchmarksById.set(id, rows);
         if (!extras.error) {
@@ -763,6 +789,9 @@ export async function listManagersForOwners(): Promise<
         experience_entries:
           (profile.experience_entries as ManagerExperienceEntry[]) ?? [],
         pms_systems: profile.pms_systems ?? [],
+        channelManagers: reachById.get(profile.id)?.channels ?? [],
+        preferredStates: reachById.get(profile.id)?.states ?? [],
+        openAustraliaWide: reachById.get(profile.id)?.wide ?? false,
         confirmedReferences,
         pmsTestsPassed: passedTests.length,
         bestPmsScore,

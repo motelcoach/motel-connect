@@ -8,7 +8,18 @@ type EmailGateProps = {
 };
 
 export function EmailGate({ title, body, role = "manager" }: EmailGateProps) {
-  const owner = role === "owner";
+  const href =
+    role === "owner"
+      ? "/motel-owner"
+      : role === "specialist"
+        ? "/motel-specialist"
+        : "/motel-manager";
+  const label =
+    role === "owner"
+      ? "Continue as Motel Owner"
+      : role === "specialist"
+        ? "Continue as a specialist"
+        : "Continue as Motel Manager";
 
   return (
     <section className="sky-canvas flex min-h-[100svh] items-center justify-center px-6">
@@ -18,10 +29,10 @@ export function EmailGate({ title, body, role = "manager" }: EmailGateProps) {
         </h1>
         <p className="mt-3 text-lg text-slate-600">{body}</p>
         <Link
-          href={owner ? "/motel-owner" : "/motel-manager"}
+          href={href}
           className="mt-6 inline-flex rounded-xl bg-emerald-800 px-5 py-3 text-lg font-semibold text-white hover:bg-emerald-700"
         >
-          {owner ? "Continue as Motel Owner" : "Continue as Motel Manager"}
+          {label}
         </Link>
       </div>
     </section>

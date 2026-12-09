@@ -1,7 +1,7 @@
 export function Hero({ notice }: { notice?: string | null }) {
   return (
     <section id="top" className="make-canvas relative h-svh overflow-hidden">
-      <div className="absolute inset-0 flex flex-col items-center justify-center px-6 pb-20 sm:pb-0">
+      <div className="absolute inset-0 flex flex-col items-center justify-center px-6 pb-32 sm:pb-0">
         <div className="flex w-full max-w-3xl flex-col items-center text-center">
           <p className="max-w-full text-[10px] leading-relaxed font-medium tracking-[0.14em] text-[#d4b483]/80 uppercase sm:text-[11px] sm:tracking-[0.32em]">
             Private Australian motel network
@@ -34,8 +34,21 @@ export function Hero({ notice }: { notice?: string | null }) {
               I&apos;m a Motel Manager
             </a>
           </div>
+          <a
+            href="/motel-specialist"
+            className="mt-8 hidden max-w-xl text-sm font-medium text-[#d4b483] underline-offset-4 hover:underline sm:inline"
+          >
+            I&apos;m a specialist and work directly with Motel Owners or Managers.
+          </a>
         </div>
       </div>
+
+      <a
+        href="/motel-specialist"
+        className="absolute inset-x-6 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-20 text-center text-xs leading-snug font-medium text-[#d4b483] sm:hidden"
+      >
+        I&apos;m a specialist and work directly with Motel Owners or Managers.
+      </a>
 
       <div className="absolute inset-x-0 bottom-0 z-20 grid grid-cols-2 pb-[env(safe-area-inset-bottom)] sm:hidden">
         <a

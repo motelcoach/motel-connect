@@ -14,6 +14,7 @@ import { GuestPointBadge } from "@/components/shared/GuestPointBadge";
 import { quietPillClass } from "@/components/shared/ProfileResume";
 import { VettingBadge } from "@/components/shared/VettingBadge";
 import { totalExperienceYears } from "@/lib/experience-years";
+import { AU_STATES } from "@/lib/opening-match";
 import {
   experienceYearsLabel,
   largestPropertyLabel,
@@ -21,13 +22,90 @@ import {
   trustProofLabel,
   visibleTags,
 } from "@/lib/profile-display";
+import {
+  MANAGER_CHANNEL_OPTIONS,
+  PMS_OPTIONS,
+} from "@/lib/recruitment";
 import type { OwnerManagerCard, UnmaskStatus, VettingStatus } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-type VettingFilter = "all" | VettingStatus;
-type ExtraFilter = "firstRole" | "couple" | "relief" | "permanent";
+type TrustFilter = "all" | VettingStatus;
+type RoleFilter = "all" | "permanent" | "relief";
+type WhoFilter = "any" | "couple" | "single";
 
 const ROLES = ["Permanent", "Relief", "Couple"] as const;
+const ANY = "any";
+
+function namedOptions(preset: readonly string[], used: string[]) {
+  const seen = new Set<string>();
+  const options = [{ id: ANY, label: "Any" }];
+  for (const item of [...preset, ...used]) {
+    const label = item.trim();
+    const key = label.toLowerCase();
+    if (!label || key === "other" || seen.has(key)) continue;
+    seen.add(key);
+    options.push({ id: label, label });
+  }
+  return options;
+}
+
+function knows(list: string[], chosen: string) {
+  const needle = chosen.trim().toLowerCase();
+  return list.some((item) => item.trim().toLowerCase() === needle);
+}
+
+function coversLocation(manager: OwnerManagerCard, state: string) {
+  if (manager.openAustraliaWide) return true;
+  if (
+    manager.preferredStates.some(
+      (item) => item.trim().toUpperCase() === state,
+    )
+  ) {
+    return true;
+  }
+  return new RegExp(`\\b${state}\\b`, "i").test(manager.location);
+}
+
+function FilterChoice({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  options: { id: string; label: string }[];
+  onChange: (id: string) => void;
+}) {
+  return (
+    <fieldset>
+      <legend className="text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-800">
+        {label}
+      </legend>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {options.map((item) => {
+          const on = value === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              aria-pressed={on}
+              onClick={() => onChange(item.id)}
+              className={cn(
+                "rounded-full px-3 py-1.5 text-sm font-semibold",
+                on
+                  ? "bg-emerald-800 text-white"
+                  : "bg-emerald-50 text-emerald-900 hover:bg-emerald-100",
+              )}
+            >
+              {item.label}
+            </button>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+}
 
 export function OwnerBrowse({
   ownerEmail,
@@ -37,8 +115,14 @@ export function OwnerBrowse({
   managers: OwnerManagerCard[];
 }) {
   const router = useRouter();
-  const [filter, setFilter] = useState<VettingFilter>("unvetted");
-  const [extras, setExtras] = useState<ExtraFilter[]>([]);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [location, setLocation] = useState(ANY);
+  const [pms, setPms] = useState(ANY);
+  const [channel, setChannel] = useState(ANY);
+  const [roleFilter, setRoleFilter] = useState<RoleFilter>("all");
+  const [who, setWho] = useState<WhoFilter>("any");
+  const [trust, setTrust] = useState<TrustFilter>("unvetted");
+  const [firstRoleOnly, setFirstRoleOnly] = useState(false);
   const [statuses, setStatuses] = useState<Record<string, UnmaskStatus>>({});
   const [roleFor, setRoleFor] = useState<string | null>(null);
   const [role, setRole] = useState<(typeof ROLES)[number]>("Permanent");
@@ -47,40 +131,50 @@ export function OwnerBrowse({
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const counts = useMemo(
-    () => ({
-      all: managers.length,
-      unvetted: managers.filter((item) => item.vettingStatus === "unvetted").length,
-      vetted: managers.filter((item) => item.vettingStatus === "vetted").length,
-      firstRole: managers.filter((item) => item.firstRole).length,
-      couple: managers.filter((item) => item.seeking_couple).length,
-      relief: managers.filter((item) => item.seeking_relief).length,
-      permanent: managers.filter((item) => item.seeking_permanent).length,
-    }),
+  const pmsOptions = useMemo(
+    () =>
+      namedOptions(
+        PMS_OPTIONS.filter((item) => item !== "Other"),
+        managers.flatMap((manager) => manager.pms_systems),
+      ),
+    [managers],
+  );
+  const channelOptions = useMemo(
+    () =>
+      namedOptions(
+        MANAGER_CHANNEL_OPTIONS.filter((item) => item !== "Other"),
+        managers.flatMap((manager) => manager.channelManagers),
+      ),
     [managers],
   );
 
   const filtered = useMemo(() => {
     return managers.filter((manager) => {
-      if (filter !== "all" && manager.vettingStatus !== filter) return false;
-      if (extras.includes("firstRole") && !manager.firstRole) return false;
-      if (extras.includes("couple") && !manager.seeking_couple) return false;
-      if (extras.includes("relief") && !manager.seeking_relief) return false;
-      if (extras.includes("permanent") && !manager.seeking_permanent) return false;
+      if (location !== ANY && !coversLocation(manager, location)) return false;
+      if (pms !== ANY && !knows(manager.pms_systems, pms)) return false;
+      if (channel !== ANY && !knows(manager.channelManagers, channel)) return false;
+      if (roleFilter === "permanent" && !manager.seeking_permanent) return false;
+      if (roleFilter === "relief" && !manager.seeking_relief) return false;
+      if (who === "couple" && !manager.seeking_couple) return false;
+      if (who === "single" && manager.seeking_couple) return false;
+      if (trust !== "all" && manager.vettingStatus !== trust) return false;
+      if (firstRoleOnly && !manager.firstRole) return false;
       return true;
     });
-  }, [extras, filter, managers]);
+  }, [channel, firstRoleOnly, location, managers, pms, roleFilter, trust, who]);
+
+  function clearFilters() {
+    setLocation(ANY);
+    setPms(ANY);
+    setChannel(ANY);
+    setRoleFilter("all");
+    setWho("any");
+    setTrust("all");
+    setFirstRoleOnly(false);
+  }
 
   function statusFor(manager: OwnerManagerCard) {
     return statuses[manager.id] ?? manager.unmaskStatus;
-  }
-
-  function toggleExtra(id: ExtraFilter) {
-    setExtras((current) =>
-      current.includes(id)
-        ? current.filter((item) => item !== id)
-        : [...current, id],
-    );
   }
 
   async function sendRequest(managerId: string) {
@@ -116,75 +210,136 @@ export function OwnerBrowse({
 
   return (
     <section className="sky-canvas min-h-[100svh] px-6 py-10 md:px-8">
-      <div className="mx-auto max-w-4xl">
+      <div className="mx-auto max-w-7xl">
         <OwnerHeader email={ownerEmail} eyebrow="Owner browse" />
 
-        <div className="mt-10 rounded-2xl border border-emerald-100 bg-white p-6 shadow-[0_12px_40px_-15px_rgba(6,44,30,0.08)] sm:p-8">
+        <div className="mt-10 lg:flex lg:items-start lg:gap-6">
+          <div className="lg:sticky lg:top-6 lg:w-72 lg:shrink-0">
+            <button
+              type="button"
+              onClick={() => setFiltersOpen((open) => !open)}
+              className="mb-4 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-emerald-800 px-4 text-base font-semibold text-white lg:hidden"
+            >
+              {filtersOpen
+                ? "Hide filters"
+                : `Filters · ${filtered.length} ${filtered.length === 1 ? "manager" : "managers"}`}
+            </button>
+            <div
+              className={cn(
+                "rounded-2xl border border-emerald-100 bg-white p-5 shadow-[0_12px_40px_-15px_rgba(6,44,30,0.08)]",
+                filtersOpen ? "block" : "hidden lg:block",
+              )}
+            >
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="font-serif text-2xl font-medium text-slate-900">
+                  Filters
+                </h2>
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="text-sm font-semibold text-emerald-800 hover:underline"
+                >
+                  Clear all
+                </button>
+              </div>
+              <div className="mt-5 space-y-5">
+                <FilterChoice
+                  label="Location"
+                  value={location}
+                  options={[
+                    { id: ANY, label: "Any" },
+                    ...AU_STATES.map((state) => ({ id: state, label: state })),
+                  ]}
+                  onChange={setLocation}
+                />
+                <FilterChoice
+                  label="PMS"
+                  value={pms}
+                  options={pmsOptions}
+                  onChange={setPms}
+                />
+                <FilterChoice
+                  label="Channel manager"
+                  value={channel}
+                  options={channelOptions}
+                  onChange={setChannel}
+                />
+                <FilterChoice
+                  label="Role"
+                  value={roleFilter}
+                  options={[
+                    { id: "all", label: "Any" },
+                    { id: "permanent", label: "Permanent" },
+                    { id: "relief", label: "Relief" },
+                  ]}
+                  onChange={(id) => setRoleFilter(id as RoleFilter)}
+                />
+                <FilterChoice
+                  label="Who works"
+                  value={who}
+                  options={[
+                    { id: "any", label: "Any" },
+                    { id: "couple", label: "Couple" },
+                    { id: "single", label: "Single" },
+                  ]}
+                  onChange={(id) => setWho(id as WhoFilter)}
+                />
+                <FilterChoice
+                  label="Profile"
+                  value={trust}
+                  options={[
+                    { id: "unvetted", label: "New profile" },
+                    { id: "vetted", label: "Verified" },
+                    { id: "all", label: "Any" },
+                  ]}
+                  onChange={(id) => setTrust(id as TrustFilter)}
+                />
+                <fieldset>
+                  <legend className="text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-800">
+                    Also
+                  </legend>
+                  <div className="mt-2">
+                    <button
+                      type="button"
+                      aria-pressed={firstRoleOnly}
+                      onClick={() => setFirstRoleOnly((on) => !on)}
+                      className={cn(
+                        "rounded-full px-3 py-1.5 text-sm font-semibold",
+                        firstRoleOnly
+                          ? "bg-emerald-800 text-white"
+                          : "bg-emerald-50 text-emerald-900 hover:bg-emerald-100",
+                      )}
+                    >
+                      First role
+                    </button>
+                  </div>
+                </fieldset>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-6 min-w-0 flex-1 lg:mt-0">
           <h1 className="font-serif text-4xl font-medium text-slate-900">
             Review managers
           </h1>
           <p className="mt-3 max-w-2xl text-lg text-slate-600">
-            New profiles are free to browse. Verified managers have a finished
-            profile, the Motel Capability test, and a confirmed reference. Watch
-            their short intro video before you call. Your first recruitment is
-            free.
+            Choose one location, one PMS, and one channel manager. New profiles
+            are free to browse. Verified managers have a finished profile, the
+            Motel Capability test, and a confirmed reference.
           </p>
-
-          <div className="mt-6 flex flex-wrap gap-2">
-            {(
-              [
-                { id: "unvetted", label: `New profile · Free (${counts.unvetted})` },
-                { id: "vetted", label: `Verified (${counts.vetted})` },
-                { id: "all", label: `All (${counts.all})` },
-              ] as const
-            ).map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setFilter(item.id)}
-                className={cn(
-                  "rounded-full px-4 py-2 text-sm font-semibold sm:text-base",
-                  filter === item.id
-                    ? "bg-emerald-800 text-white"
-                    : "bg-emerald-50 text-emerald-900 hover:bg-emerald-100",
-                )}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {(
-              [
-                { id: "firstRole", label: `First role (${counts.firstRole})` },
-                { id: "couple", label: `Couple (${counts.couple})` },
-                { id: "relief", label: `Relief (${counts.relief})` },
-                { id: "permanent", label: `Permanent (${counts.permanent})` },
-              ] as const
-            ).map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => toggleExtra(item.id)}
-                className={cn(
-                  "rounded-full px-4 py-2 text-sm font-semibold sm:text-base",
-                  extras.includes(item.id)
-                    ? "bg-emerald-800 text-white"
-                    : "bg-emerald-50 text-emerald-900 hover:bg-emerald-100",
-                )}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
+          <p className="mt-4 text-base text-slate-600">
+            <span className="font-semibold text-slate-900">
+              {filtered.length}{" "}
+              {filtered.length === 1 ? "manager matches" : "managers match"}
+            </span>
+          </p>
 
           {error ? <p className="mt-4 text-base text-red-600">{error}</p> : null}
 
           <ul className="mt-8 space-y-4">
             {filtered.length === 0 ? (
               <li className="rounded-xl border border-dashed border-emerald-200 px-5 py-8 text-center text-lg text-slate-600">
-                No managers in this view yet. Ask a manager to complete signup
-                first.
+                No managers match these filters. Clear one and try again.
               </li>
             ) : (
               filtered.map((manager) => {
@@ -447,6 +602,7 @@ export function OwnerBrowse({
               })
             )}
           </ul>
+          </div>
         </div>
       </div>
 

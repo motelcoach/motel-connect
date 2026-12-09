@@ -55,7 +55,11 @@ export async function GET(request: Request) {
       ? next
       : null;
   const destination = safeNext ?? (await destinationForEmail(email, preferred));
-  const role = destination.startsWith("/motel-owner") ? "owner" : "manager";
+  const role = destination.startsWith("/motel-owner")
+    ? "owner"
+    : destination.startsWith("/motel-specialist")
+      ? "specialist"
+      : "manager";
 
   if (!destination.startsWith("/login")) {
     await attachAcquisitionCode(email, role);

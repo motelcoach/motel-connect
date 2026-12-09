@@ -10,7 +10,7 @@ type SignupRow = {
 };
 
 function isRole(value: string | null | undefined): value is SignupRole {
-  return value === "manager" || value === "owner";
+  return value === "manager" || value === "owner" || value === "specialist";
 }
 
 async function readSignupRows(email: string): Promise<SignupRow[] | null> {
@@ -66,6 +66,7 @@ export async function destinationForEmail(
 
   if (!role) return "/login?error=role";
   if (role === "owner") return "/motel-owner/browse";
+  if (role === "specialist") return "/motel-specialist/profile";
 
   const supabase = await createSupabaseServerClient();
   const { data: profile } = await supabase

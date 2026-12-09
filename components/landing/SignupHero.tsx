@@ -59,10 +59,20 @@ export function SignupHero({
             Motel Connect
           </Link>
           <Link
-            href={role === "manager" ? "/motel-owner" : "/motel-manager"}
-            className="text-base font-medium text-slate-600 transition-colors hover:text-slate-900"
+            href={
+              role === "manager"
+                ? "/motel-owner"
+                : role === "owner"
+                  ? "/motel-manager"
+                  : "/"
+            }
+            className="text-right text-sm font-medium text-slate-600 transition-colors hover:text-slate-900 sm:text-base"
           >
-            {role === "manager" ? "I'm a Motel Owner" : "I'm a Motel Manager"}
+            {role === "manager"
+              ? "I'm a Motel Owner"
+              : role === "owner"
+                ? "I'm a Motel Manager"
+                : "Motel Owner or Manager"}
           </Link>
         </nav>
       </div>

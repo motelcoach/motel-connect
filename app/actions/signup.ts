@@ -60,7 +60,7 @@ export async function createSignup(
     return { ok: false, error: "Please enter a valid email address." };
   }
 
-  if (role !== "manager" && role !== "owner") {
+  if (role !== "manager" && role !== "owner" && role !== "specialist") {
     return { ok: false, error: "Invalid signup role." };
   }
 
@@ -72,7 +72,10 @@ export async function createSignup(
       if (!saved) {
         return {
           ok: false,
-          error: "Something went wrong. Please try again in a moment.",
+          error:
+            role === "specialist"
+              ? "Specialist signup is not switched on in the database yet. Run migration 023 in the Supabase SQL editor, then try again."
+              : "Something went wrong. Please try again in a moment.",
         };
       }
     }
