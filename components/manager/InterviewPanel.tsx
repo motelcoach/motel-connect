@@ -526,8 +526,6 @@ export function InterviewPanel({ plan }: InterviewPanelProps) {
             ) : null}
           </div>
         </div>
-
-        <CrisisVideoCard alreadySaved={plan.crisisVideoRecorded} />
       </div>
     </ManagerShell>
   );
