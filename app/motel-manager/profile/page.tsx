@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { listApprovedBookingSoftware } from "@/app/actions/booking-software";
-import { getManagerProgress } from "@/app/actions/manager-next-steps";
+import {
+  getManagerProgress,
+  getMatchingPreferences,
+} from "@/app/actions/manager-next-steps";
 import { getManagerProfile } from "@/app/actions/manager-profile";
 import { emailForRole } from "@/lib/auth/guard";
 import { EmailGate } from "@/components/manager/EmailGate";
@@ -25,10 +28,11 @@ export default async function ManagerProfilePage() {
     );
   }
 
-  const [result, progress, approvedSoftware] = await Promise.all([
+  const [result, progress, approvedSoftware, matching] = await Promise.all([
     getManagerProfile(email),
     getManagerProgress(email),
     listApprovedBookingSoftware(),
+    getMatchingPreferences(email),
   ]);
 
   if (!result.ok) {
@@ -66,6 +70,13 @@ export default async function ManagerProfilePage() {
       progress={progress.ok ? progress.data : null}
       avatarUrl={avatarUrl}
       approvedSoftware={approvedSoftware}
+      matching={matching.ok ? matching.data : null}
+      canGoLive={
+        progress.ok &&
+        progress.data.confirmedReferences > 0 &&
+        (progress.data.pmsTestsPassed > 0 ||
+          progress.data.capabilityTestsCompleted > 0)
+      }
     />
   );
 }

@@ -66,7 +66,7 @@ export async function requestUnmask(input: {
       to: manager.data.email,
       motelName: owner.motel_name,
       roleOffered,
-      url: `${origin}/motel-manager/matching`,
+      url: `${origin}/motel-manager/messages`,
     });
     if (!mailed.ok) {
       console.error("Unlock email failed:", mailed.error);

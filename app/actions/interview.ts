@@ -22,23 +22,41 @@ function ownedStoragePath(userId: string, path: string) {
 const ANSWER_COLUMNS =
   "id, question_id, question_snapshot, video_path, duration_seconds, retake_used, recorded_at";
 
-const INTRO_QUESTION_TEXT =
-  "Introduce yourself and talk through your experience as a motel manager and what do you think is the most important trait as a motel manager.";
+const BOOKING_QUESTION = {
+  category_label: "No Booking in the System.",
+  question_text:
+    "A booking has called from Booking.com to say they would like to check-in an hour early but you can't find their booking anywhere in your system and you are fully booked. What are your next steps?",
+  prep_seconds: 20,
+  max_answer_seconds: 90,
+};
 
-const INTRO_QUESTION_IDS = new Set([
-  "c1d0a001-0000-4000-8000-000000000001",
-  "c1d0a002-0000-4000-8000-000000000001",
-]);
+const DIRTY_ROOM_QUESTION = {
+  category_label: "Dirty Room. Late Arrival.",
+  question_text:
+    "A guest is at the desk after midnight. The room they booked is not ready, and they are upset. What do you say, and what do you do in the next few minutes?",
+  prep_seconds: 20,
+  max_answer_seconds: 90,
+};
 
-function introQuestion<T extends { id: string; question_text: string; max_answer_seconds: number }>(
-  question: T,
-): T {
-  if (!INTRO_QUESTION_IDS.has(question.id)) return question;
-  return {
-    ...question,
-    question_text: INTRO_QUESTION_TEXT,
-    max_answer_seconds: Math.max(question.max_answer_seconds, 180),
-  };
+const SCENARIO_BY_ID: Record<string, typeof BOOKING_QUESTION> = {
+  "c1d0a001-0000-4000-8000-000000000001": BOOKING_QUESTION,
+  "c1d0a002-0000-4000-8000-000000000001": BOOKING_QUESTION,
+  "c1d0a001-0000-4000-8000-000000000002": DIRTY_ROOM_QUESTION,
+  "c1d0a002-0000-4000-8000-000000000002": DIRTY_ROOM_QUESTION,
+};
+
+function presentQuestion<
+  T extends {
+    id: string;
+    category_label?: string;
+    question_text: string;
+    prep_seconds?: number;
+    max_answer_seconds: number;
+  },
+>(question: T): T {
+  const scenario = SCENARIO_BY_ID[question.id];
+  if (!scenario) return question;
+  return { ...question, ...scenario };
 }
 
 export async function getInterviewPlan(): Promise<ActionResult<InterviewPlan>> {
@@ -112,7 +130,7 @@ export async function getInterviewPlan(): Promise<ActionResult<InterviewPlan>> {
       questions: (questionsResult.data as InterviewQuestion[])
         .slice(0, 2)
         .map((question) => ({
-          ...introQuestion(question),
+          ...presentQuestion(question),
           response: answers.get(question.id) ?? null,
         })),
     },
@@ -160,7 +178,7 @@ export async function saveInterviewResponse(input: {
     return { ok: false, error: "That interview question is not on your track." };
   }
 
-  const presented = introQuestion(question);
+  const presented = presentQuestion(question);
   const duration = Math.round(Number(input.durationSeconds));
   if (!Number.isInteger(duration) || duration < 1 || duration > presented.max_answer_seconds) {
     return { ok: false, error: "That answer is outside the allowed recording length." };

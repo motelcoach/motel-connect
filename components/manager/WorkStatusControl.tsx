@@ -7,7 +7,7 @@ import type { MatchingStatus } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const CHOICES = [
-  { value: "paused", label: "I'm Employed" },
+  { value: "paused", label: "Pause my Account" },
   { value: "ready", label: "I'm Looking for Work" },
 ] as const;
 

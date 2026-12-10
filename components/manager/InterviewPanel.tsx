@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, LoaderCircle, Video } from "lucide-react";
-import { CrisisVideoCard } from "@/components/manager/CrisisVideoCard";
+import { VideoPreFlightCheck } from "@/components/manager/VideoPreFlightCheck";
 import { saveInterviewResponse } from "@/app/actions/interview";
 import { FirstRoleBadge } from "@/components/shared/FirstRoleBadge";
 import { ManagerShell } from "@/components/manager/ManagerShell";
@@ -21,7 +21,8 @@ type InterviewPanelProps = {
 };
 
 type Phase =
-  | "idle"
+  | "preflight"
+  | "choose"
   | "preparing"
   | "ready"
   | "recording"
@@ -38,10 +39,9 @@ type ReviewTake = {
 export function InterviewPanel({ plan }: InterviewPanelProps) {
   const router = useRouter();
   const [questions, setQuestions] = useState(plan.questions);
-  const [chapter, setChapter] = useState(0);
-  const [phase, setPhase] = useState<Phase>(
-    plan.questions[0]?.response ? "saved" : "idle",
-  );
+  const [chapter, setChapter] = useState<number | null>(null);
+  const [phase, setPhase] = useState<Phase>("preflight");
+  const [phoneHandoffOpen, setPhoneHandoffOpen] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(
     plan.questions[0]?.prep_seconds ?? 30,
   );
@@ -50,12 +50,13 @@ export function InterviewPanel({ plan }: InterviewPanelProps) {
   const [error, setError] = useState<string | null>(null);
   const previewRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const deviceIdsRef = useRef<{ videoId: string; audioId: string } | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const tickerRef = useRef<number | null>(null);
   const stopTimerRef = useRef<number | null>(null);
   const startedAtRef = useRef(0);
 
-  const question = questions[chapter];
+  const question = chapter === null ? undefined : questions[chapter];
   const locked =
     phase === "preparing" ||
     phase === "ready" ||
@@ -114,6 +115,22 @@ export function InterviewPanel({ plan }: InterviewPanelProps) {
     };
   }, [phase, question?.response]);
 
+  useEffect(() => {
+    const video = previewRef.current;
+    const stream = streamRef.current;
+    if (!video || !stream) return;
+    if (
+      phase !== "choose" &&
+      phase !== "preparing" &&
+      phase !== "ready" &&
+      phase !== "recording"
+    ) {
+      return;
+    }
+    if (video.srcObject !== stream) video.srcObject = stream;
+    void video.play().catch(() => undefined);
+  }, [phase]);
+
   function clearTimers() {
     if (tickerRef.current) window.clearInterval(tickerRef.current);
     if (stopTimerRef.current) window.clearTimeout(stopTimerRef.current);
@@ -130,17 +147,29 @@ export function InterviewPanel({ plan }: InterviewPanelProps) {
   function selectChapter(index: number) {
     if (locked || index === chapter) return;
     if (review) URL.revokeObjectURL(review.url);
+    releasePreview();
     setReview(null);
     setError(null);
+    setPhoneHandoffOpen(false);
     setChapter(index);
     const next = questions[index];
-    setPhase(next?.response ? "saved" : "idle");
+    setPhase(next?.response ? "saved" : "preflight");
     setSecondsLeft(next?.prep_seconds ?? 30);
   }
 
-  function startPreparation() {
-    if (!question || phase !== "idle") return;
+  function handleReady(
+    stream: MediaStream,
+    deviceIds: { videoId: string; audioId: string },
+  ) {
+    if (!question || phase !== "preflight") return;
+    streamRef.current = stream;
+    deviceIdsRef.current = deviceIds;
+    if (previewRef.current) {
+      previewRef.current.srcObject = stream;
+      void previewRef.current.play().catch(() => undefined);
+    }
     setError(null);
+    setPhoneHandoffOpen(false);
     setSecondsLeft(question.prep_seconds);
     setPhase("preparing");
   }
@@ -151,8 +180,8 @@ export function InterviewPanel({ plan }: InterviewPanelProps) {
     }
     setError(null);
     setPlaybackUrl(null);
-    setSecondsLeft(question.prep_seconds);
-    setPhase("preparing");
+    setPhoneHandoffOpen(false);
+    setPhase("preflight");
   }
 
   async function startRecording() {
@@ -160,8 +189,29 @@ export function InterviewPanel({ plan }: InterviewPanelProps) {
     setError(null);
 
     try {
-      const stream = await getWebcamStream();
-      streamRef.current = stream;
+      let stream = streamRef.current;
+      const videoLive = stream
+        ?.getVideoTracks()
+        .some((track) => track.readyState === "live");
+      const audioLive = stream
+        ?.getAudioTracks()
+        .some((track) => track.readyState === "live");
+      if (!stream || !videoLive || !audioLive) {
+        const ids = deviceIdsRef.current;
+        stream =
+          ids?.videoId && ids.audioId
+            ? await navigator.mediaDevices.getUserMedia({
+                audio: { deviceId: { exact: ids.audioId } },
+                video: {
+                  deviceId: { exact: ids.videoId },
+                  width: { ideal: 1280, max: 1280 },
+                  height: { ideal: 720 },
+                  frameRate: { ideal: 24, max: 24 },
+                },
+              })
+            : await getWebcamStream();
+        streamRef.current = stream;
+      }
       if (previewRef.current) {
         previewRef.current.srcObject = stream;
         await previewRef.current.play();
@@ -206,7 +256,7 @@ export function InterviewPanel({ plan }: InterviewPanelProps) {
     } catch (recordError) {
       console.error(recordError);
       releasePreview();
-      setPhase("ready");
+      setPhase("preflight");
       setError("Allow the camera and microphone, then start recording.");
     }
   }
@@ -345,8 +395,8 @@ export function InterviewPanel({ plan }: InterviewPanelProps) {
             muted
             playsInline
             className={
-              phase === "recording"
-                ? "mt-4 w-full rounded-xl border border-emerald-100 bg-slate-900"
+              phase === "preparing" || phase === "ready" || phase === "recording"
+                ? "mt-4 w-full -scale-x-100 rounded-xl border border-emerald-100 bg-slate-900"
                 : "hidden"
             }
           />
@@ -371,18 +421,47 @@ export function InterviewPanel({ plan }: InterviewPanelProps) {
             />
           ) : null}
 
-          {error ? <p className="mt-4 text-base text-red-600">{error}</p> : null}
+          {error ? (
+            <p role="alert" className="mt-4 text-base text-red-600">
+              {error}
+            </p>
+          ) : null}
 
           <div className="mt-6 flex flex-wrap gap-3">
-            {phase === "idle" && !savedAnswer ? (
-              <button
-                type="button"
-                onClick={startPreparation}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-emerald-800 px-5 text-lg font-semibold text-white hover:bg-emerald-700"
-              >
-                Start preparation
-                <Video className="h-5 w-5" />
-              </button>
+            {phase === "preflight" && question ? (
+              <div className="w-full">
+                <VideoPreFlightCheck
+                  key={question.id}
+                  onReady={handleReady}
+                  onSwitchToPhone={() => setPhoneHandoffOpen(true)}
+                />
+                {phoneHandoffOpen ? (
+                  <div
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="switch-phone-title"
+                    className="mt-4 rounded-xl border border-emerald-100 bg-emerald-50/60 px-4 py-4"
+                  >
+                    <h3
+                      id="switch-phone-title"
+                      className="text-lg font-semibold text-slate-900"
+                    >
+                      Use your phone
+                    </h3>
+                    <p className="mt-2 text-base text-slate-700">
+                      Open Motel Connect on your phone and sign in with this
+                      same email. The intro video is under Short intro video.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setPhoneHandoffOpen(false)}
+                      className="mt-4 inline-flex min-h-12 items-center justify-center rounded-xl border border-emerald-200 bg-white px-5 text-lg font-semibold text-emerald-900 hover:bg-emerald-50"
+                    >
+                      Close
+                    </button>
+                  </div>
+                ) : null}
+              </div>
             ) : null}
 
             {phase === "ready" ? (
@@ -447,8 +526,6 @@ export function InterviewPanel({ plan }: InterviewPanelProps) {
             ) : null}
           </div>
         </div>
-
-        <CrisisVideoCard alreadySaved={plan.crisisVideoRecorded} />
       </div>
     </ManagerShell>
   );

@@ -7,7 +7,7 @@ import { readOwnRoles } from "@/lib/auth/routing";
 export const metadata: Metadata = {
   title: "Specialist Signup | Motel Connect",
   description:
-    "Accounts, motel brokers, finance brokers, coaches, PMS providers and channel managers. Work directly with motel owners and managers.",
+    "We connect motel owners and operators to trusted advisors and providers that know the industry and come recommended from motel owners.",
 };
 
 export default async function MotelSpecialistPage() {
@@ -22,14 +22,14 @@ export default async function MotelSpecialistPage() {
   return (
     <SignupHero
       role="specialist"
-      headline="Work directly with motel owners and managers."
-      subheadline="Join as accounts, a motel broker, a finance broker, a revenue manager, a coach, a PMS provider, or a channel manager."
-      ticks={[
-        "Motel brokers help buy and sell the property",
-        "Finance brokers arrange the lending",
-        "PMS providers and channel managers support the booking desk",
-        "Your details stay off manager profiles and intro videos",
-      ]}
+      headline={
+        <>
+          We connect motel owners and operators to{" "}
+          <span className="font-display text-[#d4a017] italic">trusted</span>{" "}
+          advisors and providers that know the industry and come recommended
+          from motel owners.
+        </>
+      }
     />
   );
 }

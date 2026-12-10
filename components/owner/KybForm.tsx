@@ -4,11 +4,7 @@ import { FormEvent, useState, useTransition } from "react";
 import { LoaderCircle } from "lucide-react";
 import { saveCouncilRates, saveOwnerKyb } from "@/app/actions/kyb";
 import { uploadPrivateFile } from "@/lib/private-upload";
-import { PropertyDetailsFields } from "@/components/owner/PropertyDetailsFields";
-import { DEFAULT_PROPERTY, type PropertyDefaults } from "@/lib/recruitment";
 import type { KybStatus, OwnerKyb, StripeIdentityStatus } from "@/lib/types";
-
-const STATES = ["ACT", "NSW", "NT", "QLD", "SA", "TAS", "VIC", "WA"];
 
 const STATUS_LABEL: Record<KybStatus | StripeIdentityStatus, string> = {
   unverified: "Unverified",
@@ -19,34 +15,20 @@ const STATUS_LABEL: Record<KybStatus | StripeIdentityStatus, string> = {
 const fieldClass =
   "min-h-12 w-full rounded-xl border border-emerald-100 px-4 text-lg outline-none focus:border-emerald-400";
 
-export function KybForm({
-  initial,
-  approvedSoftware = [],
-}: {
-  initial: OwnerKyb;
-  approvedSoftware?: string[];
-}) {
+const ACKNOWLEDGEMENT =
+  "I acknowledge that I own or am acting on behalf of the motel indicated above. Trust and community is our focus on Motel Connect and any breach in our trust will result in your membership being revoked.";
+
+export function KybForm({ initial }: { initial: OwnerKyb }) {
   const [fullName, setFullName] = useState(initial.fullName);
+  const [phone, setPhone] = useState(initial.phone);
   const [motelName, setMotelName] = useState(initial.motelName);
   const [abn, setAbn] = useState(initial.abn);
-  const [suburb, setSuburb] = useState(initial.suburb);
-  const [state, setState] = useState(initial.state);
-  const [property, setProperty] = useState<PropertyDefaults>({
-    roomCount: initial.roomCount,
-    accommodationType: initial.accommodationType ?? DEFAULT_PROPERTY.accommodationType,
-    primaryPms: initial.primaryPms ?? "",
-    channelManager: initial.channelManager ?? "",
-    receptionHours: initial.receptionHours ?? "",
-    cleaning: initial.cleaning ?? DEFAULT_PROPERTY.cleaning,
-    maintenance: initial.maintenance ?? DEFAULT_PROPERTY.maintenance,
-    pets: initial.pets ?? DEFAULT_PROPERTY.pets,
-    restaurant: initial.restaurant ?? DEFAULT_PROPERTY.restaurant,
-  });
+  const [acknowledged, setAcknowledged] = useState(initial.ownershipAcknowledged);
   const [kybStatus, setKybStatus] = useState(initial.kybStatus);
   const [ratesSaved, setRatesSaved] = useState(initial.councilRatesSaved);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState<"save" | "rates" | "identity" | null>(null);
+  const [busy, setBusy] = useState<"save" | "rates" | null>(null);
   const [isPending, startTransition] = useTransition();
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -58,19 +40,10 @@ export function KybForm({
     startTransition(async () => {
       const result = await saveOwnerKyb({
         fullName,
+        phone,
         motelName,
         abn,
-        suburb,
-        state,
-        roomCount: property.roomCount,
-        accommodationType: property.accommodationType,
-        primaryPms: property.primaryPms,
-        channelManager: property.channelManager,
-        receptionHours: property.receptionHours,
-        cleaning: property.cleaning,
-        maintenance: property.maintenance,
-        pets: property.pets,
-        restaurant: property.restaurant,
+        acknowledged,
       });
       setBusy(null);
       if (!result.ok) {
@@ -78,7 +51,7 @@ export function KybForm({
         return;
       }
       setKybStatus(result.data.kybStatus);
-      setNotice("Motel details saved. Your ABN confirms you own this motel.");
+      setNotice("Motel details saved.");
     });
   }
 
@@ -118,11 +91,9 @@ export function KybForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5 text-left">
-      <div className="flex flex-wrap gap-2">
-        <span className="rounded-full bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-900">
-          Ownership {STATUS_LABEL[kybStatus]}
-        </span>
-      </div>
+      <span className="inline-flex rounded-full bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-900">
+        Ownership {STATUS_LABEL[kybStatus]}
+      </span>
 
       <label className="block">
         <span className="mb-2 block text-base font-semibold text-slate-800">
@@ -131,6 +102,19 @@ export function KybForm({
         <input
           value={fullName}
           onChange={(event) => setFullName(event.target.value)}
+          className={fieldClass}
+          required
+        />
+      </label>
+      <label className="block">
+        <span className="mb-2 block text-base font-semibold text-slate-800">
+          Mobile number
+        </span>
+        <input
+          value={phone}
+          onChange={(event) => setPhone(event.target.value)}
+          inputMode="tel"
+          placeholder="0400 000 000"
           className={fieldClass}
           required
         />
@@ -159,68 +143,6 @@ export function KybForm({
           required
         />
       </label>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <label className="block">
-          <span className="mb-2 block text-base font-semibold text-slate-800">
-            Suburb
-          </span>
-          <input
-            value={suburb}
-            onChange={(event) => setSuburb(event.target.value)}
-            className={fieldClass}
-            required
-          />
-        </label>
-        <label className="block">
-          <span className="mb-2 block text-base font-semibold text-slate-800">
-            State
-          </span>
-          <select
-            value={state}
-            onChange={(event) => setState(event.target.value)}
-            className={fieldClass}
-            required
-          >
-            <option value="">Choose</option>
-            {STATES.map((item) => (
-              <option key={item} value={item}>
-                {item}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
-      <div className="border-t border-emerald-100 pt-5">
-        <h2 className="font-serif text-2xl font-medium text-slate-900">
-          Property information
-        </h2>
-        <p className="mt-2 text-base text-slate-600">
-          Save this once. New roles start from these details, and you can
-          change them on a single listing.
-        </p>
-        <div className="mt-5">
-          <PropertyDetailsFields
-            value={property}
-            onChange={setProperty}
-            approvedSoftware={approvedSoftware}
-          />
-        </div>
-      </div>
-
-      <button
-        type="submit"
-        disabled={busy !== null}
-        className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-emerald-800 px-5 text-lg font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
-      >
-        {busy === "save" ? (
-          <>
-            Saving
-            <LoaderCircle className="h-5 w-5 animate-spin" />
-          </>
-        ) : (
-          "Save motel details"
-        )}
-      </button>
 
       <label className="block">
         <span className="mb-2 block text-base font-semibold text-slate-800">
@@ -237,6 +159,32 @@ export function KybForm({
           {ratesSaved ? "Council Rates Notice saved" : "Not uploaded"}
         </span>
       </label>
+
+      <label className="flex items-start gap-3 text-base leading-relaxed text-slate-800">
+        <input
+          type="checkbox"
+          checked={acknowledged}
+          onChange={(event) => setAcknowledged(event.target.checked)}
+          className="mt-1 accent-emerald-700"
+          required
+        />
+        <span>{ACKNOWLEDGEMENT}</span>
+      </label>
+
+      <button
+        type="submit"
+        disabled={busy !== null || !acknowledged}
+        className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-emerald-800 px-5 text-lg font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+      >
+        {busy === "save" ? (
+          <>
+            Saving
+            <LoaderCircle className="h-5 w-5 animate-spin" />
+          </>
+        ) : (
+          "Save motel details"
+        )}
+      </button>
 
       {notice ? (
         <p className="rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-base text-slate-700">

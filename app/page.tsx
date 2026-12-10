@@ -2,8 +2,8 @@ import { Navbar } from "@/components/landing/Navbar";
 import { Hero } from "@/components/landing/Hero";
 
 const NOTICES: Record<string, string> = {
-  link: "That link has expired. Choose Motel Manager or Motel Owner and enter your email for a new one.",
-  role: "Choose Motel Manager or Motel Owner, then enter the email you used to join.",
+  link: "That link has expired. Use Login and enter your email for a new one.",
+  role: "No membership for that email. Request membership first.",
 };
 
 export default async function Home({

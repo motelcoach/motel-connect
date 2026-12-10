@@ -290,11 +290,7 @@ export function RoleDraftForm({
             ]}
             onChange={setPay}
           />
-          {pay === "abn_daily" ? (
-            <p className="text-sm text-slate-600">
-              Tip: Permanent ABN engagements normally require an independent corporate management entity (Pty Ltd) rather than individual sole-trader payroll.
-            </p>
-          ) : team !== "individual" ? (
+          {pay === "abn_daily" ? null : team !== "individual" ? (
             <Pills
               label="Salary package"
               value={salaryScope}

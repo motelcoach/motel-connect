@@ -30,7 +30,8 @@ export async function requestMagicLink(input: {
   if (access.known && access.roles.length === 0) {
     return {
       ok: false,
-      error: "Sign up as a Motel Owner or Motel Manager before logging in.",
+      error:
+        "No membership for this email. Request membership first. Another account type needs a different email.",
     };
   }
 

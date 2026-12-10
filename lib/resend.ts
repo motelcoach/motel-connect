@@ -97,7 +97,7 @@ export async function sendVouchEmail(input: VouchEmailInput) {
     text,
   });
   if (!mailed.ok) {
-    return { ok: false as const, error: "The vouch email could not be sent." };
+    return { ok: false as const, error: "This reference could not be sent." };
   }
 
   return { ok: true as const, devMode: false };

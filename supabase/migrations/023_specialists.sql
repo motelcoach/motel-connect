@@ -28,6 +28,7 @@ create table if not exists public.specialist_profiles (
   practice text not null check (
     practice in (
       'accounts',
+      'marketer',
       'motel_broker',
       'finance_broker',
       'revenue_manager',

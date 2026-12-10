@@ -46,7 +46,6 @@ export const PMS_OPTIONS = [
 export const CHANNEL_MANAGER_OPTIONS = [
   "Same as booking software (e.g. RMS)",
   "SiteMinder",
-  "Little Hotelier",
   "Staah",
   "None / Manual",
   "Other",
@@ -70,6 +69,7 @@ export const MARKETING_SKILLS = [
   "Instagram",
   "YouTube",
   "Photography",
+  "Canva",
 ] as const;
 
 export type AccommodationType = (typeof ACCOMMODATION_TYPES)[number];

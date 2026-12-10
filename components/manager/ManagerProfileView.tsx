@@ -1,6 +1,7 @@
 import { ManagerShell } from "@/components/manager/ManagerShell";
 import { ManagerSkillsEditor } from "@/components/manager/ManagerSkillsEditor";
 import { ProfilePhotoField } from "@/components/manager/ProfilePhotoField";
+import { ProfilePreferences } from "@/components/manager/ProfilePreferences";
 import { ShareProfileLink } from "@/components/manager/ShareProfileLink";
 import { WorkStatusControl } from "@/components/manager/WorkStatusControl";
 import { ProfileResume } from "@/components/shared/ProfileResume";
@@ -11,18 +12,23 @@ import {
   trustProofLabel,
   visibleTags,
 } from "@/lib/profile-display";
-import type { ManagerProfile, ManagerProgress } from "@/lib/types";
+import { isAbnReady, residenceNeedFromProfile } from "@/lib/recruitment";
+import type { ManagerMatching, ManagerProfile, ManagerProgress } from "@/lib/types";
 
 export function ManagerProfileView({
   profile,
   progress,
   avatarUrl,
   approvedSoftware,
+  matching,
+  canGoLive,
 }: {
   profile: ManagerProfile;
   progress: ManagerProgress | null;
   avatarUrl: string | null;
   approvedSoftware: string[];
+  matching: ManagerMatching | null;
+  canGoLive: boolean;
 }) {
   const entries = profile.experience_entries ?? [];
   const years = totalCalendarYears(entries) || profile.years_experience;
@@ -54,6 +60,29 @@ export function ManagerProfileView({
         contact={[profile.email, profile.phone].filter(Boolean).join(" · ")}
         statusControl={
           <WorkStatusControl initialStatus={progress?.matchingStatus ?? null} />
+        }
+        lead={
+          <ProfilePreferences
+            email={profile.email}
+            status={matching?.status ?? progress?.matchingStatus ?? "paused"}
+            canGoLive={canGoLive}
+            locations={matching?.preferred_locations.join(", ") ?? ""}
+            notes={matching?.notes ?? ""}
+            australiaWide={profile.open_australia_wide === true}
+            states={profile.preferred_states ?? []}
+            recruitment={{
+              residence: residenceNeedFromProfile({
+                liveIn: profile.live_in_required,
+                minBedrooms: profile.min_bedrooms_needed,
+              }),
+              abnReady: isAbnReady(profile.abn_work_ready ?? "")
+                ? profile.abn_work_ready ?? "yes_have_abn"
+                : "yes_have_abn",
+              channels: profile.channel_managers_known ?? [],
+              handsOnCleaning: profile.comfortable_hands_on_cleaning ?? true,
+              cooking: profile.comfortable_cooking_fb ?? false,
+            }}
+          />
         }
         yearsLabel={experienceYearsLabel(years)}
         roomsLabel={largestPropertyLabel(largest)}

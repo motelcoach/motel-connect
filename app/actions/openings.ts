@@ -1037,7 +1037,7 @@ export async function postOwnerOpening(input: {
       bookingSystem,
       summary,
       details: summaryFromRow(row),
-      url: `${origin}/motel-manager/matching`,
+      url: `${origin}/motel-manager/jobs`,
     })),
   );
   const sent = new Set(mailed.sentTo.map((email) => email.toLowerCase()));
@@ -1306,7 +1306,7 @@ export async function notifyMatchingManagers(openingId: string) {
       bookingSystem: row.booking_system,
       summary: row.summary,
       details: summaryFromRow(row),
-      url: `${origin}/motel-manager/matching`,
+      url: `${origin}/motel-manager/jobs`,
     })),
   );
   const sent = new Set(mailed.sentTo.map((email) => email.toLowerCase()));
