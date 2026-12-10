@@ -21,8 +21,6 @@ import type {
   StripeIdentityStatus,
 } from "@/lib/types";
 
-const STATES = new Set(["ACT", "NSW", "NT", "QLD", "SA", "TAS", "VIC", "WA"]);
-
 function asStatus(value: string | null | undefined): KybStatus {
   if (value === "pending" || value === "verified") return value;
   return "unverified";
@@ -74,13 +72,26 @@ export async function getOwnerKyb(): Promise<ActionResult<OwnerKyb | null>> {
   const session = await requireSession();
   if (!session) return { ok: false, error: "Sign in to continue." };
 
-  const selected = await session.supabase
+  const fullColumns = `full_name, email, phone, motel_name, abn, suburb, state, room_count, kyb_status, stripe_identity_status, council_rates_doc_path, ownership_acknowledged, ${PROPERTY_COLUMNS}`;
+  const baseColumns =
+    "full_name, email, phone, motel_name, abn, suburb, state, room_count, kyb_status, stripe_identity_status, council_rates_doc_path";
+
+  let selected = await session.supabase
     .from("owner_profiles")
-    .select(
-      `full_name, email, motel_name, abn, suburb, state, room_count, kyb_status, stripe_identity_status, council_rates_doc_path, ${PROPERTY_COLUMNS}`,
-    )
+    .select(fullColumns)
     .eq("user_id", session.userId)
     .maybeSingle();
+
+  if (
+    selected.error &&
+    /ownership_acknowledged/i.test(selected.error.message)
+  ) {
+    selected = await session.supabase
+      .from("owner_profiles")
+      .select(`${baseColumns}, ${PROPERTY_COLUMNS}`)
+      .eq("user_id", session.userId)
+      .maybeSingle();
+  }
 
   const missingSpecs =
     selected.error &&
@@ -90,9 +101,7 @@ export async function getOwnerKyb(): Promise<ActionResult<OwnerKyb | null>> {
   const fallback = missingSpecs
     ? await session.supabase
         .from("owner_profiles")
-        .select(
-          "full_name, email, motel_name, abn, suburb, state, room_count, kyb_status, stripe_identity_status, council_rates_doc_path",
-        )
+        .select(baseColumns)
         .eq("user_id", session.userId)
         .maybeSingle()
     : null;
@@ -111,7 +120,9 @@ export async function getOwnerKyb(): Promise<ActionResult<OwnerKyb | null>> {
       data: {
         fullName: "",
         email: session.email,
+        phone: "",
         motelName: "",
+        ownershipAcknowledged: false,
         abn: "",
         suburb: "",
         state: "",
@@ -128,7 +139,11 @@ export async function getOwnerKyb(): Promise<ActionResult<OwnerKyb | null>> {
     data: {
       fullName: data.full_name,
       email: session.email,
+      phone: "phone" in data && typeof data.phone === "string" ? data.phone : "",
       motelName: data.motel_name,
+      ownershipAcknowledged: Boolean(
+        "ownership_acknowledged" in data && data.ownership_acknowledged,
+      ),
       abn: data.abn ?? "",
       suburb: data.suburb ?? "",
       state: data.state ?? "",
@@ -143,41 +158,30 @@ export async function getOwnerKyb(): Promise<ActionResult<OwnerKyb | null>> {
 
 export async function saveOwnerKyb(input: {
   fullName: string;
+  phone: string;
   motelName: string;
   abn: string;
-  suburb: string;
-  state: string;
-  roomCount: string;
-  accommodationType?: string;
-  primaryPms?: string;
-  channelManager?: string;
-  receptionHours?: string;
-  cleaning?: string;
-  maintenance?: string;
-  pets?: string;
-  restaurant?: string;
+  acknowledged: boolean;
 }): Promise<ActionResult<OwnerKyb>> {
   const session = await requireSession();
   if (!session) return { ok: false, error: "Sign in to continue." };
 
   const fullName = input.fullName.trim();
+  const phone = input.phone.trim();
   const motelName = input.motelName.trim();
-  const suburb = input.suburb.trim();
-  const state = input.state.trim().toUpperCase();
   const abn = digitsOnly(input.abn);
-  const roomCount = Number(input.roomCount);
 
-  if (!fullName || !motelName || !suburb) {
-    return { ok: false, error: "Name, motel, and suburb are required." };
+  if (!fullName || !motelName) {
+    return { ok: false, error: "Your name and the motel name are required." };
   }
-  if (!STATES.has(state)) {
-    return { ok: false, error: "Choose an Australian state or territory." };
+  if (phone.replace(/\D/g, "").length < 8) {
+    return { ok: false, error: "Enter a mobile number." };
   }
   if (!isValidAbn(abn)) {
     return { ok: false, error: "Enter a valid 11-digit ABN." };
   }
-  if (!Number.isInteger(roomCount) || roomCount < 0) {
-    return { ok: false, error: "Enter the number of rooms." };
+  if (!input.acknowledged) {
+    return { ok: false, error: "Confirm that you represent this motel." };
   }
 
   const existing = await session.supabase
@@ -191,34 +195,13 @@ export async function saveOwnerKyb(input: {
     return { ok: false, error: "Could not save the motel profile." };
   }
 
-  const property = {
-    accommodation_type: isAccommodationType(input.accommodationType ?? "")
-      ? input.accommodationType
-      : DEFAULT_PROPERTY.accommodationType,
-    primary_pms: input.primaryPms?.trim() || null,
-    channel_manager: input.channelManager?.trim() || null,
-    reception_hours: input.receptionHours?.trim() || null,
-    cleaning_expectations: isCleaning(input.cleaning ?? "")
-      ? input.cleaning
-      : DEFAULT_PROPERTY.cleaning,
-    maintenance_expectations: isMaintenance(input.maintenance ?? "")
-      ? input.maintenance
-      : DEFAULT_PROPERTY.maintenance,
-    pets_allowed: isPets(input.pets ?? "") ? input.pets : DEFAULT_PROPERTY.pets,
-    restaurant_tasks: isRestaurant(input.restaurant ?? "")
-      ? input.restaurant
-      : DEFAULT_PROPERTY.restaurant,
-  };
-
   const row = {
     email: session.email,
     full_name: fullName,
+    phone,
     motel_name: motelName,
     abn,
-    suburb,
-    state,
-    room_count: roomCount,
-    ...property,
+    ownership_acknowledged: true,
     updated_at: new Date().toISOString(),
   };
 
@@ -244,6 +227,14 @@ export async function saveOwnerKyb(input: {
         )
         .single();
 
+  if (saved.error && /ownership_acknowledged/i.test(saved.error.message)) {
+    return {
+      ok: false,
+      error:
+        "Run migration 025_owner_ownership_ack.sql in the Supabase SQL editor, then save again.",
+    };
+  }
+
   if (
     saved.error &&
     /accommodation_type|primary_pms|cleaning_expectations|schema cache/i.test(
@@ -268,7 +259,9 @@ export async function saveOwnerKyb(input: {
     data: {
       fullName: saved.data.full_name,
       email: session.email,
+      phone,
       motelName: saved.data.motel_name,
+      ownershipAcknowledged: true,
       abn: saved.data.abn ?? "",
       suburb: saved.data.suburb ?? "",
       state: saved.data.state ?? "",

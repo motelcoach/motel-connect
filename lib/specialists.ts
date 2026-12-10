@@ -1,5 +1,6 @@
 export const SPECIALIST_PRACTICES = [
-  { id: "accounts", label: "Accounts" },
+  { id: "accounts", label: "Accountant" },
+  { id: "marketer", label: "Marketer" },
   { id: "motel_broker", label: "Motel broker" },
   { id: "finance_broker", label: "Finance broker" },
   { id: "revenue_manager", label: "Revenue manager" },

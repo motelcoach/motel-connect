@@ -449,11 +449,6 @@ export function OpeningsPanel({
             />
             {pay === "abn_daily" ? (
               <div className="space-y-3">
-                <p className="text-sm text-slate-600">
-                  Tip: Permanent ABN engagements normally require an independent
-                  corporate management entity (Pty Ltd) rather than individual
-                  sole-trader payroll.
-                </p>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <label className="block">
                     <span className="mb-2 block text-base font-semibold text-slate-800">

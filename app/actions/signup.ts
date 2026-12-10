@@ -66,18 +66,24 @@ export async function createSignup(
 
   try {
     const access = await readOwnRoles(email);
-    const alreadyRegistered = access.known && access.roles.includes(role);
-    if (!alreadyRegistered) {
-      const saved = await persistSignup(email, role);
-      if (!saved) {
-        return {
-          ok: false,
-          error:
-            role === "specialist"
-              ? "Specialist signup is not switched on in the database yet. Run migration 023 in the Supabase SQL editor, then try again."
-              : "Something went wrong. Please try again in a moment.",
-        };
-      }
+    if (access.known && access.roles.length > 0) {
+      return {
+        ok: false,
+        error: access.roles.includes(role)
+          ? "This email already has a membership. Use Login to open your account."
+          : "This email already has a membership. A second account type needs a different email.",
+      };
+    }
+
+    const saved = await persistSignup(email, role);
+    if (!saved) {
+      return {
+        ok: false,
+        error:
+          role === "specialist"
+            ? "Specialist signup is not switched on in the database yet. Run migration 023 in the Supabase SQL editor, then try again."
+            : "Something went wrong. Please try again in a moment.",
+      };
     }
 
     await rememberRole(role);

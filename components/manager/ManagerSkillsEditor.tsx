@@ -138,7 +138,7 @@ export function ManagerSkillsEditor({
           onToggle={(item) => toggle(computer, item, setComputer)}
         />
         <SkillPills
-          label="Marketing"
+          label="Marketing tools"
           options={[...MARKETING_SKILLS]}
           selected={marketing}
           onToggle={(item) => toggle(marketing, item, setMarketing)}

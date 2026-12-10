@@ -62,6 +62,7 @@ export function ProfileResume({
   skills,
   experiences,
   statusControl,
+  lead,
   footer,
 }: {
   name: string;
@@ -81,6 +82,7 @@ export function ProfileResume({
   skills?: ReactNode;
   experiences: ResumeExperience[];
   statusControl?: ReactNode;
+  lead?: ReactNode;
   footer?: ReactNode;
 }) {
   const status: VettingStatus = vetted ? "vetted" : "unvetted";
@@ -123,6 +125,8 @@ export function ProfileResume({
         </div>
 
         {statusControl}
+
+        {lead}
 
         <div className="mt-6 grid border-t border-emerald-950/10 sm:grid-cols-3 sm:divide-x sm:divide-emerald-950/10">
           <Stat label="Total experience" value={yearsLabel} />

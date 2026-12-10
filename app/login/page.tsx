@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { LoginHero } from "@/components/landing/LoginHero";
 import { destinationForEmail } from "@/lib/auth/routing";
 import { getAuthenticatedEmail } from "@/lib/auth/session";
 
@@ -22,6 +23,11 @@ export default async function LoginPage({ searchParams }: PageProps) {
   }
 
   const error =
-    params.error === "link" || params.error === "role" ? params.error : "";
-  redirect(error ? `/?error=${error}` : "/");
+    params.error === "link"
+      ? "That link has expired. Enter your email for a new one."
+      : params.error === "role"
+        ? "No membership for that email. Request membership first."
+        : null;
+
+  return <LoginHero initialError={error} />;
 }

@@ -82,13 +82,28 @@ export async function createManagerReference(
       .eq("email", managerEmail)
       .maybeSingle();
 
-    if (profile.error || !profile.data) {
-      return { ok: false, error: "Finish your manager profile before requesting a reference." };
+    let displayName = "";
+    let firstRole = false;
+    if (profile.data) {
+      displayName = profile.data.full_name;
+      firstRole = isFirstManagerRole(
+        (profile.data.experience_entries as ManagerExperienceEntry[]) ?? [],
+      );
+    } else {
+      const specialist = await session.supabase
+        .from("specialist_profiles")
+        .select("business_name")
+        .eq("email", managerEmail)
+        .maybeSingle();
+      if (specialist.error || !specialist.data?.business_name) {
+        return {
+          ok: false,
+          error:
+            "Save your practice, or finish your manager profile, before requesting a reference.",
+        };
+      }
+      displayName = specialist.data.business_name;
     }
-
-    const firstRole = isFirstManagerRole(
-      (profile.data.experience_entries as ManagerExperienceEntry[]) ?? [],
-    );
     const abr = await lookupAustralianBusiness(motelAbn);
     const abrEntityMatched = Boolean(
       abr.ok &&
@@ -96,7 +111,7 @@ export async function createManagerReference(
         abr.results.some((match) => digitsOnly(match.abn) === motelAbn),
     );
     const managerFirstName =
-      profile.data.full_name.trim().split(/\s+/)[0] || "A manager";
+      displayName.trim().split(/\s+/)[0] || "A member";
 
     const { data, error } = await session.supabase
       .from("manager_references")
@@ -425,7 +440,7 @@ export async function setManagerWorkStatus(
   const session = await requireSession();
   if (!session) return { ok: false, error: "Sign in to continue." };
   if (status !== "ready" && status !== "paused") {
-    return { ok: false, error: "Choose I'm Employed or I'm Looking for Work." };
+    return { ok: false, error: "Choose Pause my Account or I'm Looking for Work." };
   }
 
   if (status === "ready") {
@@ -683,6 +698,7 @@ export async function listManagersForOwners(): Promise<
       string,
       { channels: string[]; states: string[]; wide: boolean }
     >();
+    const placesByEmail = new Map<string, string[]>();
     try {
       const admin = createSupabaseAdminClient();
       const ids = (profiles.data ?? []).map((row) => row.id);
@@ -711,6 +727,22 @@ export async function listManagersForOwners(): Promise<
               states: stringList(row.preferred_states),
               wide: Boolean(row.open_australia_wide),
             });
+          }
+        }
+        const placeEmails = [...emailById.values()];
+        if (placeEmails.length > 0) {
+          const placeRows = await admin
+            .from("manager_matching")
+            .select("manager_email, preferred_locations")
+            .in("manager_email", placeEmails);
+          if (!placeRows.error) {
+            for (const row of placeRows.data ?? []) {
+              if (!row.manager_email) continue;
+              placesByEmail.set(
+                row.manager_email.toLowerCase(),
+                stringList(row.preferred_locations),
+              );
+            }
           }
         }
         const benchmarks = await loadCapabilityBenchmarks(admin, ids);
@@ -791,6 +823,9 @@ export async function listManagersForOwners(): Promise<
         pms_systems: profile.pms_systems ?? [],
         channelManagers: reachById.get(profile.id)?.channels ?? [],
         preferredStates: reachById.get(profile.id)?.states ?? [],
+        preferredPlaces: managerEmail
+          ? (placesByEmail.get(managerEmail.toLowerCase()) ?? [])
+          : [],
         openAustraliaWide: reachById.get(profile.id)?.wide ?? false,
         confirmedReferences,
         pmsTestsPassed: passedTests.length,

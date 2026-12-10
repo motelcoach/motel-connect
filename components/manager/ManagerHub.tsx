@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, ClipboardCheck, Shuffle, Users, Video } from "lucide-react";
+import { ArrowRight, Briefcase, ClipboardCheck, Users, Video } from "lucide-react";
 import type { ManagerProgress } from "@/lib/types";
 import { ManagerShell } from "@/components/manager/ManagerShell";
 import { ShareProfileLink } from "@/components/manager/ShareProfileLink";
@@ -60,13 +60,13 @@ export function ManagerHub({
         .join(" · "),
     },
     {
-      title: "Locations and roles",
-      body: "Set your preferred locations and roles, and review owner requests.",
-      href: "/motel-manager/matching",
-      icon: Shuffle,
+      title: "Available jobs",
+      body: "Roles motel owners have posted. Owner requests are in Messages.",
+      href: "/motel-manager/jobs",
+      icon: Briefcase,
       status: [
         progress.matchingStatus === "paused"
-          ? "I'm Employed"
+          ? "Pause my Account"
           : progress.matchingStatus === "ready" ||
               progress.matchingStatus === "matched"
             ? "I'm Looking for Work"

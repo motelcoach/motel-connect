@@ -8,6 +8,12 @@ export function Navbar() {
         >
           Motel Connect
         </a>
+        <a
+          href="/login"
+          className="inline-flex min-h-10 items-center rounded-full border border-[#d4b483]/70 px-4 text-sm font-semibold text-[#d4b483]"
+        >
+          Login
+        </a>
       </nav>
     </header>
   );

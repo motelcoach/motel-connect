@@ -9,6 +9,7 @@ import { AuditTrail } from "@/components/owner/AuditTrail";
 import { CapabilityBenchmarks } from "@/components/owner/CapabilityBenchmarks";
 import { InterviewRoom } from "@/components/owner/InterviewRoom";
 import { OwnerHeader } from "@/components/owner/OwnerHeader";
+import { TownFilter } from "@/components/owner/TownFilter";
 import { FirstRoleBadge } from "@/components/shared/FirstRoleBadge";
 import { GuestPointBadge } from "@/components/shared/GuestPointBadge";
 import { quietPillClass } from "@/components/shared/ProfileResume";
@@ -52,6 +53,15 @@ function namedOptions(preset: readonly string[], used: string[]) {
 function knows(list: string[], chosen: string) {
   const needle = chosen.trim().toLowerCase();
   return list.some((item) => item.trim().toLowerCase() === needle);
+}
+
+function coversTown(manager: OwnerManagerCard, town: string) {
+  const needle = town.trim().toLowerCase();
+  if (!needle) return true;
+  if (manager.openAustraliaWide) return true;
+  return [manager.location, ...manager.preferredPlaces].some((place) =>
+    place.toLowerCase().includes(needle),
+  );
 }
 
 function coversLocation(manager: OwnerManagerCard, state: string) {
@@ -117,6 +127,7 @@ export function OwnerBrowse({
   const router = useRouter();
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [location, setLocation] = useState(ANY);
+  const [town, setTown] = useState("");
   const [pms, setPms] = useState(ANY);
   const [channel, setChannel] = useState(ANY);
   const [roleFilter, setRoleFilter] = useState<RoleFilter>("all");
@@ -151,6 +162,7 @@ export function OwnerBrowse({
   const filtered = useMemo(() => {
     return managers.filter((manager) => {
       if (location !== ANY && !coversLocation(manager, location)) return false;
+      if (town && !coversTown(manager, town)) return false;
       if (pms !== ANY && !knows(manager.pms_systems, pms)) return false;
       if (channel !== ANY && !knows(manager.channelManagers, channel)) return false;
       if (roleFilter === "permanent" && !manager.seeking_permanent) return false;
@@ -161,10 +173,11 @@ export function OwnerBrowse({
       if (firstRoleOnly && !manager.firstRole) return false;
       return true;
     });
-  }, [channel, firstRoleOnly, location, managers, pms, roleFilter, trust, who]);
+  }, [channel, firstRoleOnly, location, managers, pms, roleFilter, town, trust, who]);
 
   function clearFilters() {
     setLocation(ANY);
+    setTown("");
     setPms(ANY);
     setChannel(ANY);
     setRoleFilter("all");
@@ -252,6 +265,14 @@ export function OwnerBrowse({
                   ]}
                   onChange={setLocation}
                 />
+                <TownFilter
+                  value={town}
+                  onChange={setTown}
+                  extraPlaces={managers.flatMap((manager) => [
+                    manager.location,
+                    ...manager.preferredPlaces,
+                  ])}
+                />
                 <FilterChoice
                   label="PMS"
                   value={pms}
@@ -323,7 +344,7 @@ export function OwnerBrowse({
             Review managers
           </h1>
           <p className="mt-3 max-w-2xl text-lg text-slate-600">
-            Choose one location, one PMS, and one channel manager. New profiles
+            Choose a state or a town such as Brisbane, one PMS, and one channel manager. New profiles
             are free to browse. Verified managers have a finished profile, the
             Motel Capability test, and a confirmed reference.
           </p>

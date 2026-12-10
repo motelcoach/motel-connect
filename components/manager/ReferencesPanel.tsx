@@ -14,12 +14,14 @@ type ReferencesPanelProps = {
   email: string;
   initialReferences: ManagerReference[];
   showDevVouchLink: boolean;
+  embedded?: boolean;
 };
 
 export function ReferencesPanel({
   email,
   initialReferences,
   showDevVouchLink,
+  embedded = false,
 }: ReferencesPanelProps) {
   const router = useRouter();
   const [references, setReferences] = useState(initialReferences);
@@ -87,8 +89,7 @@ export function ReferencesPanel({
     setAbrNotice(result.notice);
   }
 
-  return (
-    <ManagerShell title="References">
+  const panel = (
       <div className="rounded-2xl border border-emerald-100 bg-white shadow-[0_12px_40px_-15px_rgba(6,44,30,0.08)] p-6 sm:p-8">
         <h1 className="font-serif text-4xl font-medium text-slate-900">
           Former owner references
@@ -260,6 +261,8 @@ export function ReferencesPanel({
           )}
         </ul>
       </div>
-    </ManagerShell>
   );
+
+  if (embedded) return panel;
+  return <ManagerShell title="References">{panel}</ManagerShell>;
 }

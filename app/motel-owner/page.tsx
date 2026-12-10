@@ -1,23 +1,41 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { SignupHero } from "@/components/landing/SignupHero";
+import { readOwnRoles } from "@/lib/auth/routing";
+import { getAuthenticatedEmail } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
   title: "Motel Owner Signup | Motel Connect",
   description:
-    "Browse motel manager profiles free. Connect with Verified managers when you are ready to hire.",
+    "Hire a motel manager you can trust. Browse manager profiles, watch short interview videos, and match on your booking system.",
 };
 
-export default function MotelOwnerPage() {
+export default async function MotelOwnerPage() {
+  const email = await getAuthenticatedEmail();
+  if (email) {
+    const access = await readOwnRoles(email);
+    if (access.known && access.roles.includes("owner")) {
+      redirect("/motel-owner/browse");
+    }
+  }
+
   return (
     <SignupHero
       role="owner"
-      headline="Hire a motel manager you can trust."
-      subheadline="Browse profiles free. Connect with Verified managers once you've watched their short intro video, checked their booking-software skills, and seen a confirmed owner reference."
+      headline={
+        <>
+          Hire a motel manager you can{" "}
+          <span className="font-display font-normal text-[#d4a017] italic">
+            trust
+          </span>
+          .
+        </>
+      }
       ticks={[
-        "Browse manager & couple profiles for free",
-        "Watch a short intro & guest-problem video before you call",
-        "Checked on motel booking software + past employer reference",
-        "Verified owners: your first role listing and your first recruitment are free",
+        "Browse manager profiles",
+        "Watch short interview videos",
+        "Match based on your booking system",
+        "Past Motel Owner References",
       ]}
     />
   );

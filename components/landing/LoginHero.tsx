@@ -47,24 +47,10 @@ export function LoginHero({ initialError = null }: LoginHeroProps) {
           >
             Motel Connect
           </Link>
-          <div className="flex items-center gap-4">
-            <Link
-              href="/motel-owner"
-              className="text-base font-medium text-slate-600 transition-colors hover:text-slate-900"
-            >
-              New owner
-            </Link>
-            <Link
-              href="/motel-manager"
-              className="text-base font-medium text-slate-600 transition-colors hover:text-slate-900"
-            >
-              New manager
-            </Link>
-          </div>
         </nav>
       </div>
 
-      <div className="relative mx-auto flex min-h-[100svh] max-w-3xl flex-col items-center justify-center px-6 pb-16 pt-28 text-center md:px-8">
+      <div className="relative mx-auto flex min-h-[100svh] max-w-3xl flex-col items-center justify-center px-6 pb-28 pt-28 text-center md:px-8">
         <motion.div
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
@@ -75,7 +61,7 @@ export function LoginHero({ initialError = null }: LoginHeroProps) {
             Sign in to Motel Connect.
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-slate-600 sm:text-xl">
-            We&apos;ll email you a one-click sign-in link — no password needed.
+            Enter the email on your membership. The link opens your account.
           </p>
 
           <div className="mx-auto mt-10 max-w-lg">
@@ -139,6 +125,22 @@ export function LoginHero({ initialError = null }: LoginHeroProps) {
             )}
           </div>
         </motion.div>
+      </div>
+      <div className="fixed inset-x-0 bottom-0 z-40 bg-[#0c3b30] px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="mx-auto flex max-w-lg gap-2">
+          <Link
+            href="/motel-owner"
+            className="inline-flex min-h-12 flex-1 items-center justify-center rounded-xl border border-white/25 px-3 text-center text-sm font-semibold text-[#d4b483] hover:bg-white/5"
+          >
+            New Owner
+          </Link>
+          <Link
+            href="/motel-manager"
+            className="inline-flex min-h-12 flex-1 items-center justify-center rounded-xl bg-[#10b981] px-3 text-center text-sm font-semibold text-white hover:bg-[#059669]"
+          >
+            New Manager
+          </Link>
+        </div>
       </div>
     </section>
   );

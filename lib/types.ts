@@ -322,6 +322,7 @@ export type OwnerManagerCard = {
   pms_systems: string[];
   channelManagers: string[];
   preferredStates: string[];
+  preferredPlaces: string[];
   openAustraliaWide: boolean;
   confirmedReferences: number;
   pmsTestsPassed: number;
@@ -417,7 +418,9 @@ export type ManagerOpening = {
 export type OwnerKyb = {
   fullName: string;
   email: string;
+  phone: string;
   motelName: string;
+  ownershipAcknowledged: boolean;
   abn: string;
   suburb: string;
   state: string;

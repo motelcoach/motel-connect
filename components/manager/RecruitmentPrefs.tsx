@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  ABN_WORK_READY,
-  abnReadyLabel,
-  type AbnWorkReady,
-  type ResidenceNeed,
-} from "@/lib/recruitment";
+import type { AbnWorkReady, ResidenceNeed } from "@/lib/recruitment";
 import { cn } from "@/lib/utils";
 
 export type RecruitmentPrefValues = {
@@ -65,7 +60,7 @@ export function RecruitmentPrefs({
   return (
     <div className="space-y-5">
       <Pills
-        label="Residence"
+        label="Required residence"
         value={value.residence}
         options={[
           { value: "1", label: "1 Bedroom" },
@@ -77,10 +72,11 @@ export function RecruitmentPrefs({
       <Pills
         label="ABN ready"
         value={value.abnReady}
-        options={ABN_WORK_READY.map((item) => ({
-          value: item,
-          label: abnReadyLabel(item),
-        }))}
+        options={[
+          { value: "yes_have_abn", label: "Yes" },
+          { value: "happy_to_get_abn", label: "No" },
+          { value: "payroll_only", label: "Employee only" },
+        ]}
         onChange={(abnReady) => patch({ abnReady })}
       />
       <label className="flex items-start gap-3 text-base text-slate-800">
