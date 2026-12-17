@@ -64,6 +64,10 @@ export async function rememberRole(role: SignupRole) {
   });
 }
 
+function confirmPage(redirectTo: string) {
+  return redirectTo.replace(/\/auth\/callback$/, "/auth/confirm");
+}
+
 function devLoginFallback(email: string, loginUrl: string): MagicLinkDelivery {
   console.info(`Login link for ${email}: ${loginUrl}`);
   return { ok: true, devUrl: loginUrl, emailed: false };
@@ -85,7 +89,7 @@ async function loginUrlFromAdmin(email: string, redirectTo: string) {
     };
   }
 
-  const loginUrl = `${redirectTo}?token_hash=${encodeURIComponent(tokenHash)}&type=${encodeURIComponent(verificationType)}`;
+  const loginUrl = `${confirmPage(redirectTo)}?token_hash=${encodeURIComponent(tokenHash)}&type=${encodeURIComponent(verificationType)}`;
   return { ok: true as const, loginUrl };
 }
 
@@ -106,7 +110,7 @@ export async function ownerBrowseMagicLink(email: string) {
       error: linked.error?.message ?? "Could not create a login link.",
     };
   }
-  const loginUrl = `${redirectTo}?token_hash=${encodeURIComponent(tokenHash)}&type=${encodeURIComponent(verificationType)}&next=${encodeURIComponent("/motel-owner/browse")}`;
+  const loginUrl = `${confirmPage(redirectTo)}?token_hash=${encodeURIComponent(tokenHash)}&type=${encodeURIComponent(verificationType)}&next=${encodeURIComponent("/motel-owner/browse")}`;
   return { ok: true as const, loginUrl, userId };
 }
 
