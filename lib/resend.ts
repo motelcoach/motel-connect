@@ -23,7 +23,7 @@ function fromAddress() {
 async function postEmail(
   key: string,
   from: string,
-  message: { to: string; subject: string; text: string },
+  message: { to: string; subject: string; text: string; html?: string },
 ) {
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -36,6 +36,7 @@ async function postEmail(
       to: [message.to],
       subject: message.subject,
       text: message.text,
+      ...(message.html ? { html: message.html } : {}),
     }),
   });
   const body = await response.text();
@@ -46,6 +47,7 @@ async function deliverEmail(message: {
   to: string;
   subject: string;
   text: string;
+  html?: string;
 }) {
   const key = process.env.RESEND_API_KEY?.trim();
   if (!key) {
@@ -136,10 +138,15 @@ export async function sendRoleApprovalEmail(input: {
 }
 
 export async function sendLoginEmail(input: { to: string; url: string }) {
+  const href = input.url.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
   const mailed = await deliverEmail({
     to: input.to,
     subject: "Your Motel Connect login link",
-    text: ["Open this link on this device to continue.", input.url].join("\n\n"),
+    text: [
+      "Open this link, then press Continue.",
+      input.url,
+    ].join("\n\n"),
+    html: `<p>Open this on the device where you want to stay signed in.</p><p><a href="${href}">Continue to Motel Connect</a></p>`,
   });
   if (!mailed.ok) {
     return {
