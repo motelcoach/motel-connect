@@ -8,7 +8,7 @@ import { emailForRole } from "@/lib/auth/guard";
 export const metadata: Metadata = {
   title: "Your motel | Motel Connect",
   description:
-    "Confirm your name, mobile, motel, ABN, and council rates notice.",
+    "Confirm your name, mobile, and motel.",
 };
 
 export default async function OwnerKybPage() {
@@ -18,7 +18,7 @@ export default async function OwnerKybPage() {
       <EmailGate
         role="owner"
         title="Your motel"
-        body="Sign in first to add your motel name and ABN so we can confirm ownership."
+        body="Sign in first to confirm the motel you represent."
       />
     );
   }

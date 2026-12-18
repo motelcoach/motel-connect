@@ -2,8 +2,7 @@
 
 import { FormEvent, useState, useTransition } from "react";
 import { LoaderCircle } from "lucide-react";
-import { saveCouncilRates, saveOwnerKyb } from "@/app/actions/kyb";
-import { uploadPrivateFile } from "@/lib/private-upload";
+import { saveOwnerKyb } from "@/app/actions/kyb";
 import type { KybStatus, OwnerKyb, StripeIdentityStatus } from "@/lib/types";
 
 const STATUS_LABEL: Record<KybStatus | StripeIdentityStatus, string> = {
@@ -22,13 +21,11 @@ export function KybForm({ initial }: { initial: OwnerKyb }) {
   const [fullName, setFullName] = useState(initial.fullName);
   const [phone, setPhone] = useState(initial.phone);
   const [motelName, setMotelName] = useState(initial.motelName);
-  const [abn, setAbn] = useState(initial.abn);
   const [acknowledged, setAcknowledged] = useState(initial.ownershipAcknowledged);
   const [kybStatus, setKybStatus] = useState(initial.kybStatus);
-  const [ratesSaved, setRatesSaved] = useState(initial.councilRatesSaved);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState<"save" | "rates" | null>(null);
+  const [busy, setBusy] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -36,16 +33,15 @@ export function KybForm({ initial }: { initial: OwnerKyb }) {
     if (busy || isPending) return;
     setError(null);
     setNotice(null);
-    setBusy("save");
+    setBusy(true);
     startTransition(async () => {
       const result = await saveOwnerKyb({
         fullName,
         phone,
         motelName,
-        abn,
         acknowledged,
       });
-      setBusy(null);
+      setBusy(false);
       if (!result.ok) {
         setError(result.error);
         return;
@@ -53,40 +49,6 @@ export function KybForm({ initial }: { initial: OwnerKyb }) {
       setKybStatus(result.data.kybStatus);
       setNotice("Motel details saved.");
     });
-  }
-
-  async function uploadRates(file: File | undefined) {
-    if (!file || busy) return;
-    setError(null);
-    setNotice(null);
-    if (file.size > 10 * 1024 * 1024) {
-      setError("That file is over the 10 MB limit.");
-      return;
-    }
-    setBusy("rates");
-    try {
-      const extension = file.name.split(".").pop()?.toLowerCase() || "pdf";
-      const path = await uploadPrivateFile(
-        "verification-docs",
-        file,
-        `council-rates-${Date.now()}.${extension}`,
-      );
-      const saved = await saveCouncilRates({ path });
-      if (!saved.ok) {
-        setError(saved.error);
-        return;
-      }
-      setRatesSaved(true);
-      setKybStatus(saved.data.kybStatus);
-    } catch (uploadError) {
-      setError(
-        uploadError instanceof Error
-          ? uploadError.message
-          : "The rates notice could not be uploaded.",
-      );
-    } finally {
-      setBusy(null);
-    }
   }
 
   return (
@@ -130,36 +92,6 @@ export function KybForm({ initial }: { initial: OwnerKyb }) {
           required
         />
       </label>
-      <label className="block">
-        <span className="mb-2 block text-base font-semibold text-slate-800">
-          ABN
-        </span>
-        <input
-          value={abn}
-          onChange={(event) => setAbn(event.target.value)}
-          inputMode="numeric"
-          placeholder="11 digits"
-          className={fieldClass}
-          required
-        />
-      </label>
-
-      <label className="block">
-        <span className="mb-2 block text-base font-semibold text-slate-800">
-          Council Rates Notice
-        </span>
-        <input
-          type="file"
-          accept="application/pdf,image/png,image/jpeg"
-          disabled={busy !== null}
-          onChange={(event) => void uploadRates(event.target.files?.[0])}
-          className="block w-full rounded-xl border border-emerald-100 bg-white px-4 py-3 text-base text-slate-700 file:mr-4 file:rounded-lg file:border-0 file:bg-emerald-800 file:px-4 file:py-2 file:text-base file:font-semibold file:text-white"
-        />
-        <span className="mt-2 block text-sm font-semibold text-emerald-800">
-          {ratesSaved ? "Council Rates Notice saved" : "Not uploaded"}
-        </span>
-      </label>
-
       <label className="flex items-start gap-3 text-base leading-relaxed text-slate-800">
         <input
           type="checkbox"
@@ -173,10 +105,10 @@ export function KybForm({ initial }: { initial: OwnerKyb }) {
 
       <button
         type="submit"
-        disabled={busy !== null || !acknowledged}
+        disabled={busy || !acknowledged}
         className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-emerald-800 px-5 text-lg font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
       >
-        {busy === "save" ? (
+        {busy ? (
           <>
             Saving
             <LoaderCircle className="h-5 w-5 animate-spin" />
