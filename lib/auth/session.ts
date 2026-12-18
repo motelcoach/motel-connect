@@ -1,6 +1,7 @@
+import { cache } from "react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-export async function requireSession() {
+export const requireSession = cache(async function requireSession() {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.auth.getUser();
   const email = data.user?.email?.trim().toLowerCase();
@@ -8,7 +9,7 @@ export async function requireSession() {
   if (error || !email) return null;
 
   return { supabase, email, userId: data.user.id };
-}
+});
 
 export async function getAuthenticatedEmail() {
   const session = await requireSession();

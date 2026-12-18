@@ -160,7 +160,7 @@ export async function saveOwnerKyb(input: {
   fullName: string;
   phone: string;
   motelName: string;
-  abn: string;
+  abn?: string;
   acknowledged: boolean;
 }): Promise<ActionResult<OwnerKyb>> {
   const session = await requireSession();
@@ -169,7 +169,7 @@ export async function saveOwnerKyb(input: {
   const fullName = input.fullName.trim();
   const phone = input.phone.trim();
   const motelName = input.motelName.trim();
-  const abn = digitsOnly(input.abn);
+  const abn = digitsOnly(input.abn ?? "");
 
   if (!fullName || !motelName) {
     return { ok: false, error: "Your name and the motel name are required." };
@@ -177,7 +177,7 @@ export async function saveOwnerKyb(input: {
   if (phone.replace(/\D/g, "").length < 8) {
     return { ok: false, error: "Enter a mobile number." };
   }
-  if (!isValidAbn(abn)) {
+  if (abn && !isValidAbn(abn)) {
     return { ok: false, error: "Enter a valid 11-digit ABN." };
   }
   if (!input.acknowledged) {
@@ -200,7 +200,7 @@ export async function saveOwnerKyb(input: {
     full_name: fullName,
     phone,
     motel_name: motelName,
-    abn,
+    ...(abn ? { abn } : {}),
     ownership_acknowledged: true,
     updated_at: new Date().toISOString(),
   };

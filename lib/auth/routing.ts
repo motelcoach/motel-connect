@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { cache } from "react";
 import { ACQUISITION_COOKIE, isAcquisitionCode, ROLE_COOKIE } from "@/lib/auth/acquisition";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -13,7 +14,9 @@ function isRole(value: string | null | undefined): value is SignupRole {
   return value === "manager" || value === "owner" || value === "specialist";
 }
 
-async function readSignupRows(email: string): Promise<SignupRow[] | null> {
+const readSignupRows = cache(async function readSignupRows(
+  email: string,
+): Promise<SignupRow[] | null> {
   try {
     const supabase = await createSupabaseServerClient();
     const { data, error } = await supabase
@@ -40,7 +43,7 @@ async function readSignupRows(email: string): Promise<SignupRow[] | null> {
   } catch {
     return null;
   }
-}
+});
 
 export async function readOwnRoles(email: string) {
   const rows = await readSignupRows(email);

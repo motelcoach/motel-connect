@@ -647,18 +647,19 @@ export async function listManagersForOwners(): Promise<
   try {
     const supabase = session.supabase;
 
-    const profileQuery = await supabase
-      .from("owner_manager_directory")
-      .select(
-        "id, email, full_name, location, visibility, seeking_permanent, seeking_couple, seeking_relief, experience_entries, pms_systems, updated_at, vetting_status, first_role, interview_response_count, interview_completed, multi_division_passed, payg_verified, acic_police_verified, vevo_verified, insurance_bondable, crisis_video_complete",
-      )
-      .order("updated_at", { ascending: false });
-
-    const ownerProfile = await supabase
-      .from("owner_profiles")
-      .select("id")
-      .eq("user_id", session.userId)
-      .maybeSingle();
+    const [profileQuery, ownerProfile] = await Promise.all([
+      supabase
+        .from("owner_manager_directory")
+        .select(
+          "id, email, full_name, location, visibility, seeking_permanent, seeking_couple, seeking_relief, experience_entries, pms_systems, updated_at, vetting_status, first_role, interview_response_count, interview_completed, multi_division_passed, payg_verified, acic_police_verified, vevo_verified, insurance_bondable, crisis_video_complete",
+        )
+        .order("updated_at", { ascending: false }),
+      supabase
+        .from("owner_profiles")
+        .select("id")
+        .eq("user_id", session.userId)
+        .maybeSingle(),
+    ]);
 
     const [references, tests, matching, unmask] = await Promise.all([
       supabase.from("manager_references").select("manager_email, status"),
