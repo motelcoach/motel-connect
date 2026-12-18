@@ -142,11 +142,8 @@ export async function sendLoginEmail(input: { to: string; url: string }) {
   const mailed = await deliverEmail({
     to: input.to,
     subject: "Your Motel Connect login link",
-    text: [
-      "Open this link, then press Continue.",
-      input.url,
-    ].join("\n\n"),
-    html: `<p>Open this on the device where you want to stay signed in.</p><p><a href="${href}">Continue to Motel Connect</a></p>`,
+    text: ["Click Continue to access your account.", input.url].join("\n\n"),
+    html: `<p>Click Continue to access your account.</p><p><a href="${href}">Continue</a></p>`,
   });
   if (!mailed.ok) {
     return {

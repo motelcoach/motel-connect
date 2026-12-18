@@ -68,6 +68,27 @@ function confirmPage(redirectTo: string) {
   return redirectTo.replace(/\/auth\/callback$/, "/auth/confirm");
 }
 
+function loginConfirmUrl(input: {
+  redirectTo: string;
+  email: string;
+  emailOtp?: string;
+  tokenHash: string;
+  verificationType: string;
+  next?: string;
+}) {
+  const params = new URLSearchParams({
+    type: input.verificationType,
+  });
+  if (input.emailOtp) {
+    params.set("email", input.email);
+    params.set("token", input.emailOtp);
+  } else {
+    params.set("token_hash", input.tokenHash);
+  }
+  if (input.next) params.set("next", input.next);
+  return `${confirmPage(input.redirectTo)}?${params.toString()}`;
+}
+
 function devLoginFallback(email: string, loginUrl: string): MagicLinkDelivery {
   console.info(`Login link for ${email}: ${loginUrl}`);
   return { ok: true, devUrl: loginUrl, emailed: false };
@@ -81,6 +102,7 @@ async function loginUrlFromAdmin(email: string, redirectTo: string) {
     options: { redirectTo },
   });
   const tokenHash = linked.data?.properties?.hashed_token;
+  const emailOtp = linked.data?.properties?.email_otp;
   const verificationType = linked.data?.properties?.verification_type || "magiclink";
   if (linked.error || !tokenHash) {
     return {
@@ -89,7 +111,13 @@ async function loginUrlFromAdmin(email: string, redirectTo: string) {
     };
   }
 
-  const loginUrl = `${confirmPage(redirectTo)}?token_hash=${encodeURIComponent(tokenHash)}&type=${encodeURIComponent(verificationType)}`;
+  const loginUrl = loginConfirmUrl({
+    redirectTo,
+    email,
+    emailOtp,
+    tokenHash,
+    verificationType,
+  });
   return { ok: true as const, loginUrl };
 }
 
@@ -102,6 +130,7 @@ export async function ownerBrowseMagicLink(email: string) {
     options: { redirectTo },
   });
   const tokenHash = linked.data?.properties?.hashed_token;
+  const emailOtp = linked.data?.properties?.email_otp;
   const verificationType = linked.data?.properties?.verification_type || "magiclink";
   const userId = linked.data.user?.id;
   if (linked.error || !tokenHash || !userId) {
@@ -110,7 +139,14 @@ export async function ownerBrowseMagicLink(email: string) {
       error: linked.error?.message ?? "Could not create a login link.",
     };
   }
-  const loginUrl = `${confirmPage(redirectTo)}?token_hash=${encodeURIComponent(tokenHash)}&type=${encodeURIComponent(verificationType)}&next=${encodeURIComponent("/motel-owner/browse")}`;
+  const loginUrl = loginConfirmUrl({
+    redirectTo,
+    email,
+    emailOtp,
+    tokenHash,
+    verificationType,
+    next: "/motel-owner/browse",
+  });
   return { ok: true as const, loginUrl, userId };
 }
 

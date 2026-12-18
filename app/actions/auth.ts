@@ -1,7 +1,6 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import type { EmailOtpType } from "@supabase/supabase-js";
 import {
   devBypassEnabled,
   finishDevSession,
@@ -9,23 +8,8 @@ import {
   rememberRole,
   sendMagicLink,
 } from "@/lib/auth/magic-link";
-import {
-  attachAcquisitionCode,
-  destinationForEmail,
-  preferredRoleFromCookie,
-  readOwnRoles,
-} from "@/lib/auth/routing";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { readOwnRoles } from "@/lib/auth/routing";
 import type { SignupRole } from "@/lib/types";
-
-const OTP_TYPES = new Set<EmailOtpType>([
-  "magiclink",
-  "email",
-  "signup",
-  "invite",
-  "recovery",
-  "email_change",
-]);
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -77,49 +61,4 @@ export async function requestMagicLink(input: {
   }
 
   return { ok: true, mode: "otp", devUrl: sent.devUrl, emailed: sent.emailed };
-}
-
-export async function confirmMagicLink(formData: FormData) {
-  const tokenHash = String(formData.get("token_hash") ?? "");
-  const type = String(formData.get("type") ?? "");
-  const next = String(formData.get("next") ?? "");
-
-  if (!tokenHash || !OTP_TYPES.has(type as EmailOtpType)) {
-    redirect("/login?error=link");
-  }
-
-  const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.auth.verifyOtp({
-    type: type as EmailOtpType,
-    token_hash: tokenHash,
-  });
-  if (error) {
-    console.error("Login token verify failed:", error.message);
-    redirect("/login?error=link");
-  }
-
-  const { data, error: userError } = await supabase.auth.getUser();
-  const email = data.user?.email?.trim().toLowerCase();
-  if (userError || !email) redirect("/login?error=link");
-
-  const preferred = await preferredRoleFromCookie();
-  const safeNext =
-    next.startsWith("/motel-owner/") &&
-    !next.startsWith("//") &&
-    !next.includes("\\") &&
-    !next.includes("://")
-      ? next
-      : null;
-  const destination = safeNext ?? (await destinationForEmail(email, preferred));
-  const role = destination.startsWith("/motel-owner")
-    ? "owner"
-    : destination.startsWith("/motel-specialist")
-      ? "specialist"
-      : "manager";
-
-  if (!destination.startsWith("/login")) {
-    await attachAcquisitionCode(email, role);
-  }
-
-  redirect(destination);
 }
