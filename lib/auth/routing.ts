@@ -22,7 +22,7 @@ async function readSignupRows(email: string): Promise<SignupRow[] | null> {
       .eq("email", email)
       .order("created_at", { ascending: false });
 
-    if (!error && data) return data as SignupRow[];
+    if (!error && data && data.length > 0) return data as SignupRow[];
   } catch {
     // Fall through to the service-role read when the user client cannot see rows.
   }
