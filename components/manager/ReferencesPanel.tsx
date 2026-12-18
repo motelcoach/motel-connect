@@ -3,9 +3,7 @@
 import { FormEvent, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { LoaderCircle, Plus } from "lucide-react";
-import { lookupAustralianBusiness } from "@/app/actions/abr";
 import { createManagerReference } from "@/app/actions/manager-next-steps";
-import { formatAbn } from "@/lib/abr";
 import type { ManagerReference } from "@/lib/types";
 import { ManagerShell } from "@/components/manager/ManagerShell";
 import { cn } from "@/lib/utils";
@@ -29,14 +27,8 @@ export function ReferencesPanel({
   const [ownerEmail, setOwnerEmail] = useState("");
   const [ownerPhone, setOwnerPhone] = useState("");
   const [motelName, setMotelName] = useState("");
-  const [motelAbn, setMotelAbn] = useState("");
-  const [abrNotice, setAbrNotice] = useState<string | null>(null);
-  const [abrResults, setAbrResults] = useState<
-    { abn: string; name: string }[]
-  >([]);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [searching, setSearching] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   function handleAdd(event: FormEvent<HTMLFormElement>) {
@@ -51,7 +43,6 @@ export function ReferencesPanel({
         owner_email: ownerEmail,
         owner_phone: ownerPhone,
         motel_name: motelName,
-        motel_abn: motelAbn,
       });
 
       if (!result.ok) {
@@ -65,28 +56,8 @@ export function ReferencesPanel({
       setOwnerEmail("");
       setOwnerPhone("");
       setMotelName("");
-      setMotelAbn("");
-      setAbrResults([]);
-      setAbrNotice(null);
       router.refresh();
     });
-  }
-
-  async function searchAbn() {
-    setError(null);
-    setAbrNotice(null);
-    setSearching(true);
-    const result = await lookupAustralianBusiness(motelAbn || motelName);
-    setSearching(false);
-    if (!result.ok) {
-      setAbrResults([]);
-      setAbrNotice(result.error);
-      return;
-    }
-    setAbrResults(
-      result.results.map((match) => ({ abn: match.abn, name: match.name })),
-    );
-    setAbrNotice(result.notice);
   }
 
   const panel = (
@@ -139,7 +110,7 @@ export function ReferencesPanel({
           </label>
           <label className="block">
             <span className="mb-2 block text-base font-semibold text-slate-800">
-              Motel name
+              Motel Name
             </span>
             <input
               value={motelName}
@@ -149,53 +120,6 @@ export function ReferencesPanel({
               required
             />
           </label>
-          <div>
-            <label className="block">
-              <span className="mb-2 block text-base font-semibold text-slate-800">
-                ABN
-              </span>
-              <input
-                value={motelAbn}
-                onChange={(event) => setMotelAbn(event.target.value)}
-                className="min-h-12 w-full rounded-xl border border-emerald-100 px-4 text-lg outline-none focus:border-emerald-400"
-                placeholder="11-digit ABN or motel name"
-                required
-              />
-            </label>
-            <button
-              type="button"
-              onClick={() => void searchAbn()}
-              disabled={searching}
-              className="mt-2 text-sm font-semibold text-emerald-800 underline-offset-2 hover:underline disabled:opacity-60"
-            >
-              {searching ? "Searching the Business Register" : "Search the Business Register"}
-            </button>
-            {abrNotice ? (
-              <p className="mt-2 text-sm text-slate-500">{abrNotice}</p>
-            ) : null}
-            {abrResults.length > 0 ? (
-              <div className="mt-2 space-y-2">
-                {abrResults.map((match) => (
-                  <button
-                    key={match.abn}
-                    type="button"
-                    onClick={() => {
-                      setMotelAbn(match.abn);
-                      setMotelName(match.name);
-                    }}
-                    className="w-full rounded-xl border border-emerald-100 bg-white px-4 py-3 text-left hover:bg-emerald-50"
-                  >
-                    <span className="block text-base font-semibold text-slate-900">
-                      {match.name}
-                    </span>
-                    <span className="text-base text-slate-600">
-                      ABN {formatAbn(match.abn)}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            ) : null}
-          </div>
 
           {notice ? <p className="text-base text-slate-600">{notice}</p> : null}
           {error ? <p className="text-base text-red-600">{error}</p> : null}

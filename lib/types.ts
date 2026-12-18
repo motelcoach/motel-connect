@@ -169,7 +169,7 @@ export type CreateReferenceInput = {
   owner_email: string;
   owner_phone: string;
   motel_name: string;
-  motel_abn: string;
+  motel_abn?: string;
 };
 
 export type ActionResult<T> =

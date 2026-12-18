@@ -6,7 +6,7 @@ import { loadCapabilityBenchmarks } from "@/lib/capability-benchmarks";
 import { siteOrigin } from "@/lib/auth/magic-link";
 import { requireSession } from "@/lib/auth/session";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import { digitsOnly, isValidAbn } from "@/lib/abr";
+import { digitsOnly } from "@/lib/abr";
 import { isFirstManagerRole } from "@/lib/first-role";
 import { bedroomsForNeed } from "@/lib/recruitment";
 import { sendVouchEmail } from "@/lib/resend";
@@ -60,7 +60,7 @@ export async function createManagerReference(
   const motelAbn = digitsOnly(input.motel_abn ?? "");
 
   if (!ownerName || !motelName) {
-    return { ok: false, error: "Owner name and motel name are required." };
+    return { ok: false, error: "Owner name and Motel Name are required." };
   }
 
   if (!ownerEmail || !EMAIL_RE.test(ownerEmail)) {
@@ -69,10 +69,6 @@ export async function createManagerReference(
 
   if (ownerPhone.replace(/\D/g, "").length < 8) {
     return { ok: false, error: "Enter the owner's mobile number." };
-  }
-
-  if (!isValidAbn(motelAbn)) {
-    return { ok: false, error: "Enter a valid 11-digit ABN." };
   }
 
   try {
@@ -104,9 +100,9 @@ export async function createManagerReference(
       }
       displayName = specialist.data.business_name;
     }
-    const abr = await lookupAustralianBusiness(motelAbn);
+    const abr = motelAbn ? await lookupAustralianBusiness(motelAbn) : null;
     const abrEntityMatched = Boolean(
-      abr.ok &&
+      abr?.ok &&
         abr.source === "abr" &&
         abr.results.some((match) => digitsOnly(match.abn) === motelAbn),
     );
@@ -121,7 +117,7 @@ export async function createManagerReference(
         owner_email: ownerEmail,
         owner_phone: ownerPhone,
         motel_name: motelName,
-        motel_abn: motelAbn,
+        motel_abn: motelAbn || null,
         reference_track: firstRole
           ? "first_role_stepping_up"
           : "experienced_owner",
